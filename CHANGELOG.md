@@ -1,3 +1,7 @@
+## Version 1.2.17 (December 2026)
+
+ - Added hiding of pinned projects section when empty.
+
 ## Version 1.2.16 (November 2026)
 
  - Updated for BiomeGen v4.0.0.
