@@ -1,6 +1,7 @@
 ## Version 1.2.17 (December 2026)
 
  - Added hiding of pinned projects section when empty.
+ - Removed Resolution vs Time and Pixels vs Time graphs from BiomeGen page.
 
 ## Version 1.2.16 (November 2026)
 

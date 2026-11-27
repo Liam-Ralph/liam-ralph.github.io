@@ -32,8 +32,6 @@ let xValues = {
 let yValues = {
     "Version vs Time": [[], [], [], []], // mean, 5th pct, 50th pct, 95th pct
     "Version vs Pix Per Sec": [[], [], [], [], []], // 1080p, 1440p, 4K, 8K, 10K
-    "Resolution vs Time": [[], [], [], []],
-    "Pixels vs Time": [[], [], [], []],
     "Resolution vs Pix Per Sec": [],
     "Pixels vs Pix Per Sec": [],
     "Processes vs Time": [[], [], [], []],
@@ -78,16 +76,6 @@ if (cookie != "") {
     for (let i = 0; i < numResolutions; i++) {
         for (let ii = 0; ii < numVersions; ii++) {
             yValues["Version vs Pix Per Sec"][i][ii] = yValuesCookie[index++];
-        }
-    }
-    for (let i = 0; i < 4; i++) {
-        for (let ii = 0; ii < numResolutions; ii++) {
-            yValues["Resolution vs Time"][i][ii] = yValuesCookie[index++];
-        }
-    }
-    for (let i = 0; i < 4; i++) {
-        for (let ii = 0; ii < numResolutions; ii++) {
-            yValues["Pixels vs Time"][i][ii] = yValuesCookie[index++];
         }
     }
     for (let i = 0; i < numResolutions; i++) {
@@ -184,16 +172,6 @@ if (cookie != "") {
 
             if (result.version == newestVersion) {
 
-                yValues["Resolution vs Time"][0].push(result.mean);
-                yValues["Resolution vs Time"][1].push(result.pct5);
-                yValues["Resolution vs Time"][2].push(result.pct50);
-                yValues["Resolution vs Time"][3].push(result.pct95);
-
-                yValues["Pixels vs Time"][0].push(result.mean);
-                yValues["Pixels vs Time"][1].push(result.pct5);
-                yValues["Pixels vs Time"][2].push(result.pct50);
-                yValues["Pixels vs Time"][3].push(result.pct95);
-
                 yValues["Resolution vs Pix Per Sec"].push(result.pixPerSec);
 
                 yValues["Pixels vs Pix Per Sec"].push(result.pixPerSec);
@@ -255,16 +233,6 @@ if (cookie != "") {
     for (let i = 0; i < numResolutions; i++) {
         for (let ii = 0; ii < numVersions; ii++) {
             cookie += yValues["Version vs Pix Per Sec"][i][ii] + "-";
-        }
-    }
-    for (let i = 0; i < 4; i++) {
-        for (let ii = 0; ii < numResolutions; ii++) {
-            cookie += yValues["Resolution vs Time"][i][ii] + "-";
-        }
-    }
-    for (let i = 0; i < 4; i++) {
-        for (let ii = 0; ii < numResolutions; ii++) {
-            cookie += yValues["Pixels vs Time"][i][ii] + "-";
         }
     }
     for (let i = 0; i < numResolutions; i++) {
@@ -397,116 +365,6 @@ new Chart(graph, {
         },
         scales: {
             x: {
-                grid: {color: "#606060"}
-            },
-            y: {
-                grid: {color: "#606060"},
-                min: 0
-            }
-        }
-    }
-});
-
-// Resolution vs Time
-
-graph = document.getElementById("graph-resolution-time");
-
-new Chart(graph, {
-    type: "bar",
-    data: {
-        labels: xValues["Resolution"],
-        datasets: [
-            {
-                label: "5th Percentile",
-                backgroundColor: "#808080",
-                data: yValues["Resolution vs Time"][1]
-            },
-            {
-                label: "Mean",
-                backgroundColor: "#0000FF",
-                data: yValues["Resolution vs Time"][0]
-            },
-            {
-                label: "50th Percentile",
-                backgroundColor: "#00FF00",
-                data: yValues["Resolution vs Time"][2]
-            },
-            {
-                label: "95th Percentile",
-                backgroundColor: "#808080",
-                data: yValues["Resolution vs Time"][3]
-            },
-        ]
-    },
-    options: {
-        plugins: {
-            legend: {
-                display: true,
-                position: "bottom",
-            },
-            title: {
-                display: true,
-                text: "Resolution vs Time",
-                font: {size: 26}
-            }
-        },
-        scales: {
-            x: {
-                grid: {color: "#606060"}
-            },
-            y: {
-                grid: {color: "#606060"}
-            }
-        }
-    }
-});
-
-// Pixels vs Time
-
-graph = document.getElementById("graph-pixels-time");
-
-new Chart(graph, {
-    type: "line",
-    data: {
-        labels: xValues["Pixels"],
-        datasets: [
-            {
-                label: "5th Percentile",
-                borderColor: "#808080",
-                data: yValues["Resolution vs Time"][1]
-            },
-            {
-                label: "Mean",
-                borderColor: "#0000FF",
-                data: yValues["Resolution vs Time"][0]
-            },
-            {
-                label: "50th Percentile",
-                borderColor: "#00FF00",
-                data: yValues["Resolution vs Time"][2]
-            },
-            {
-                label: "95th Percentile",
-                borderColor: "#808080",
-                data: yValues["Resolution vs Time"][3]
-            },
-        ]
-    },
-    options: {
-        plugins: {
-            legend: {
-                display: true,
-                position: "bottom",
-            },
-            title: {
-                display: true,
-                text: "Pixels vs Time",
-                font: {size: 26}
-            }
-        },
-        scales: {
-            x: {
-                type: "linear",
                 grid: {color: "#606060"}
             },
             y: {
