@@ -48,8 +48,7 @@ const documentElements = parser.parseFromString(text, 'text/html');
 
 const elements = ['first-header', 'second-header', 'footer'];
 
-for (let i in elements) {
-    const elementId = elements[i];
+for (const elementId of elements) {
     document.getElementById(elementId + '-loader').innerHTML =
         documentElements.getElementById(elementId).outerHTML;
 }

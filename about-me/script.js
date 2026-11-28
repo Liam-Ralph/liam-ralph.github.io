@@ -11,8 +11,8 @@ import { projects } from "/data-loader.js";
 document.getElementById("projects-counter").textContent = projects.length + " Projects";
 
 let sum = 0;
-for (let i in projects) {
-    sum += projects[i].lines;
+for (const project of projects) {
+    sum += project.lines;
 }
 document.getElementById("loc-counter").textContent = sum + " Lines of Code";
 

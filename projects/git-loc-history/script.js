@@ -7,8 +7,7 @@ const startTime = new Date();
 import { projects } from "/data-loader.js";
 
 let version;
-for (let i in projects) {
-    const project = projects[i];
+for (const project of projects) {
     if (project.name === "Git LoC History") {
         version = project.version;
         break;

@@ -175,7 +175,7 @@ async function loadData() {
 
         // Getting Data on Projects
 
-        for (let i in projects) {
+        for (let i = 0; i < projects.length; i++) {
 
             let project = projects[i]
 
@@ -193,9 +193,9 @@ async function loadData() {
 
             let response = await fetch(urlName + "README.md");
             const readmeLines = (await response.text()).split("\n");
-            for (let iii in readmeLines) {
-                if (readmeLines[iii].startsWith("### Version ")) {
-                    project.version = readmeLines[iii].replace("### Version ", "");
+            for (let ii in readmeLines) {
+                if (readmeLines[ii].startsWith("### Version ")) {
+                    project.version = readmeLines[ii].replace("### Version ", "");
                     break;
                 }
             }

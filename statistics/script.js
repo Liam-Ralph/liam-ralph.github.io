@@ -13,21 +13,19 @@ document.getElementById("projects-counter").textContent = projects.length + " Pr
 document.getElementById("languages-counter").textContent = languages.length + " Languages";
 
 let totLines = 0;
-for (let i in projects) {
-    totLines += projects[i].lines;
+for (const project of projects) {
+    totLines += project.lines;
 }
 document.getElementById("loc-counter").textContent = totLines + " Lines of Code";
 
 // Legend
 
-for (let i in languages) {
-
-    const language = languages[i];
+for (const lang of languages) {
 
     let legendItem = document.createElement("div");
     legendItem.className = "legend-item";
-    legendItem.style.backgroundColor = language.color;
-    legendItem.textContent = language.name;
+    legendItem.style.backgroundColor = lang.color;
+    legendItem.textContent = lang.name;
 
     document.getElementById("legend-box").appendChild(legendItem);
 
@@ -76,9 +74,7 @@ for (let i = 0; i < projectsByLines.length - 1; i++) {
 let barChart = document.getElementById("projects-bar-chart");
 let maxWidth = (barChart.offsetWidth - 60) / projectsByLines[0].lines;
 
-for (let i in projectsByLines) {
-
-    const project = projectsByLines[i];
+for (const project of projectsByLines) {
 
     let barsContainer = document.createElement("div");
     barsContainer.className = "bars-container";
@@ -125,7 +121,7 @@ let pieChart = document.createElement("div");
 pieChart.className = "large-pie";
 let backgroundImage = "conic-gradient(";
 let currentPct = 0;
-for (let i in licenses) {
+for (let i = 0; i < licenses.length; i++) {
     const licPct = Math.round(licenses[i].projects / projects.length * 100);
     backgroundImage += licenses[i].color + " " + currentPct + "% ";
     currentPct += licPct;
@@ -145,9 +141,7 @@ let typeIndex = -1;
 let typeNames = ["Free and Open Source Software", "Public, Rights Reserved", "Proprietary"];
 let typeColors = ["#00FF00", "#FF8000", "#FF0000"];
 
-for (let i in licenses) {
-
-    const license = licenses[i];
+for (const license of licenses) {
 
     if (license.type > typeIndex) {
 
@@ -202,7 +196,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
         projectPie.className = "stats-pie";
         let backgroundImage = "conic-gradient(";
         let currentPct = 0;
-        for (let ii in project.languages) {
+        for (let ii = 0; ii < project.languages.length; ii++) {
             const langPct = Math.round(project.linesList[ii] / project.lines * 100);
             backgroundImage += project.languages[ii].color + " " + currentPct + "% ";
             currentPct += langPct;
@@ -218,7 +212,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
 
         // Project Pie Chart Legend
 
-        for (let ii in project.languages) {
+        for (let ii = 0; ii < project.languages.length; ii++) {
 
             const language = project.languages[ii];
 
@@ -244,9 +238,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
 barChart = document.getElementById("languages-bar-chart-1");
 maxWidth = (barChart.offsetWidth - 60) / languagesByLines[0].lines;
 
-for (let i in languagesByLines) {
-
-    const language = languagesByLines[i];
+for (const language of languagesByLines) {
 
     let bar = document.createElement("div");
     bar.className = "chart-bar";
@@ -268,7 +260,7 @@ pieChart = document.createElement("div");
 pieChart.className = "large-pie";
 backgroundImage = "conic-gradient(";
 currentPct = 0;
-for (let i in languagesByLines) {
+for (let i = 0; i < languagesByLines.length; i++) {
     const langPct = Math.round(languagesByLines[i].lines / totLines * 100);
     backgroundImage += languagesByLines[i].color + " " + currentPct + "% ";
     currentPct += langPct;
@@ -287,9 +279,8 @@ pieChartBox.appendChild(pieChart);
 barChart = document.getElementById("languages-bar-chart-2");
 maxWidth = (barChart.offsetWidth - 60) / languagesByProjects[0].projects.length;
 
-for (let i in languagesByProjects) {
+for (const language of languagesByProjects) {
 
-    const language = languagesByProjects[i];
     const projectsLength = language.projects.length;
 
     let bar = document.createElement("div");

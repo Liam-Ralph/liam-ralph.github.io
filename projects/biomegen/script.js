@@ -51,7 +51,7 @@ if (cookie != "") {
 
     xValues["Version"] = cookieSections[0].split("-");
     let processesRaw = cookieSections[1].split("-");
-    for (let i in processesRaw) {
+    for (let i = 0; i < processesRaw.length; i++) {
         xValues["Processes"][i] = processesRaw[i];
     }
 
@@ -62,7 +62,7 @@ if (cookie != "") {
     const numProcesses = xValues["Processes"].length;
 
     let yValuesCookie = cookieSections[2].split("-");
-    for (let i in yValuesCookie){
+    for (let i = 0; i < yValuesCookie; i++){
         yValuesCookie[i] = parseFloat(yValuesCookie[i]);
     }
     let index = 0;
@@ -110,8 +110,8 @@ if (cookie != "") {
 
     let testResults = [];
 
-    for (let i in csvTextLines) {
-        let textLine = csvTextLines[i].split(", ");
+    for (const csvTextLine of csvTextLines) {
+        let textLine = csvTextLine.split(", ");
         testResults.push(
             new TestResult(
                 textLine[0], Number(textLine[1]), Number(textLine[2]), // version, width, height
@@ -144,9 +144,7 @@ if (cookie != "") {
 
     const resolutions = [1920, 2560, 3840, 7680, 10000];
 
-    for (let i in testResults) {
-
-        let result = testResults[i];
+    for (const result of testResults) {
 
         // Not in order
 
