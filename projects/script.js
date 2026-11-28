@@ -50,15 +50,12 @@ for (let i = projects.length - 1; i >= 0; i--) {
 
     // Project Tags
 
-    if (project.languages.length != 0) {
-
+    for (const lang of project.languages) {
         let projectTagLang = document.createElement("p");
         projectTagLang.className = "project-tag";
-        projectTagLang.textContent = project.languages[0].name;
-        projectTagLang.style.backgroundColor = project.languages[0].color;
-
+        projectTagLang.textContent = lang.name;
+        projectTagLang.style.backgroundColor = lang.color;
         projectBox.appendChild(projectTagLang);
-
     }
 
     let projectTagLic = document.createElement("p");
@@ -67,6 +64,14 @@ for (let i = projects.length - 1; i >= 0; i--) {
     projectTagLic.style.backgroundColor = project.license.color;
 
     projectBox.appendChild(projectTagLic);
+
+    for (const tag of project.tags) {
+        let projectTagOther = document.createElement("p");
+        projectTagOther.className = "project-tag";
+        projectTagOther.textContent = tag;
+        projectTagOther.style.backgroundColor = "#404040";
+        projectBox.appendChild(projectTagOther);
+    }
 
     // Project Release Date and Version
 
@@ -108,14 +113,6 @@ for (let i = projects.length - 1; i >= 0; i--) {
             projectBox.appendChild(languageBar);
 
         }
-
-    } else {
-
-        let bufferBar = document.createElement("div");
-        bufferBar.className = "language-bar";
-        bufferBar.style.width = "100px";
-        
-        projectBox.appendChild(bufferBar);
 
     }
 

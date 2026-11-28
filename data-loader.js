@@ -34,7 +34,7 @@ class License {
 // Project
 
 class Project {
-    constructor(name, tagline, license, releaseDate, filePaths) {
+    constructor(name, tagline, license, releaseDate, filePaths, tags) {
         this.name = name;
         this.pathName = name.toLowerCase().replaceAll(" ", "-").replaceAll("--", "-");
         this.tagline = tagline;
@@ -46,6 +46,7 @@ class Project {
         this.languages = [];
         this.linesList = [];
         this.lines = 0;
+        this.tags = tags;
     }
 }
 
@@ -79,11 +80,12 @@ async function loadData() {
 
     let biomeGen = new Project(
         "BiomeGen", "A map generation and visualization tool.", gpl3, "July 2025",
-        ["src/main.c", "src/autorun.c"]
+        ["src/main.c", "src/autorun.c"], ["UNIX", "libpng"]
     );
     let pwrStatGUI = new Project(
         "PwrStat GUI", "An app for viewing CyberPower UPS info.", gpl3, "July 2025",
-        ["src/main.py", "pkg/compile.sh", "pkg/install-dependencies.sh", "pkg/package.sh"]
+        ["src/main.py", "pkg/compile.sh", "pkg/install-dependencies.sh", "pkg/package.sh"],
+        ["Tkinter"]
     );
     let website = new Project(
         "Website", "My personal website and project showcase.", rightsReserved, "August 2025",
@@ -100,10 +102,12 @@ async function loadData() {
             "projects/blacklite/index.html",
             "projects/git-loc-history/index.html", "projects/git-loc-history/script.js",
             "statistics/index.html", "statistics/styles.css", "statistics/script.js"
-        ]
+        ],
+        ["GitHub Pages"]
     );
     let blackLite = new Project(
-        "BlackLite", "A simple, dark theme for Visual Studio Code.", mit, "October 2025", []
+        "BlackLite", "A simple, dark theme for Visual Studio Code.", mit, "October 2025", [],
+        ["Visual Studio Code"]
     );
     let gitLoCHistory = new Project(
         "Git LoC History",
@@ -117,7 +121,8 @@ async function loadData() {
             "src/worker.cpp", "src/worker.hpp",
             "src/infowindow.cpp", "src/infowindow.hpp",
             "pkg/build.sh", "pkg/package.sh"
-        ]
+        ],
+        ["CMake", "Qt", "Linux", "libgit2"]
     )
     let projects = [biomeGen, pwrStatGUI, website, blackLite, gitLoCHistory];
 

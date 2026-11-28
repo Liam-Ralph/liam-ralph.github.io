@@ -23,6 +23,7 @@
 .project-box {
     /* Display */
     display: inline-block;
+    vertical-align: top;
     width: 400px;
     padding: 20px;
     border-radius: 30px;
