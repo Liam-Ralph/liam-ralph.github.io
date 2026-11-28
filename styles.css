@@ -148,14 +148,6 @@ a {
     /* Text */
     text-align: center;
 }
-#page-title {
-    /* Display */
-    margin: 0;
-    /* Text */
-    font-family: var(--sans-serif);
-    font-size: 48px;
-    color: var(--light);
-}
 
 /* Footer */
 #footer {
@@ -284,6 +276,14 @@ a {
 }
 
 /* Content */
+.page-title {
+    /* Display */
+    margin: 0;
+    /* Text */
+    font-family: var(--sans-serif);
+    font-size: 48px;
+    color: var(--light);
+}
 .section-title {
     /* Display */
     margin: 40px 5% 20px 5%;
@@ -293,6 +293,14 @@ a {
     color: var(--light);
 }
 .paragraph-text {
+    /* Display */
+    margin: 10px max(50px, 15%);
+    /* Text */
+    font-family: var(--sans-serif);
+    font-size: 28px;
+    color: var(--light);
+}
+.paragraph-header {
     /* Display */
     margin: 10px max(50px, 15%);
     /* Text */

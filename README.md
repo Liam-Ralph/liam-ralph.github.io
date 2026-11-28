@@ -3,7 +3,7 @@
 ### Version 1.2.17
 ### Updated December 2026
 
-<br/>
+<br>
 
 ## Description
 This is my personal website to showcase my projects, past, present, and future,
