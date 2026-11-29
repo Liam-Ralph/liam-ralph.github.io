@@ -1,9 +1,12 @@
-## Version 1.2.17 (December 2026)
+## Version 1.3.0 (December 2026)
 
  - Added hiding of pinned projects section when empty.
  - Removed Resolution vs Time and Pixels vs Time graphs from BiomeGen page.
  - Added other project tags.
  - Rewrote page descriptions.
+ - Improved code.
+ - Removed unnecessary downloads.
+ - Removed copies of p5.js projects (setup GitHub Pages in related repo instead).
 
 ## Version 1.2.16 (November 2026)
 

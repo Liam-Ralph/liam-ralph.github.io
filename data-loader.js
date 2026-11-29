@@ -91,7 +91,7 @@ async function loadData() {
         "Website", "My personal website and project showcase.", rightsReserved, "August 2025",
         [
             "index.html", "styles.css", "elements.html",
-            "data-loader.js", "element-loader.js", "cookie-reader.js",
+            "data-loader.js", "element-loader.js", "cookie-reader.js", "format-time.js",
             "about-me/index.html", "about-me/styles.css", "about-me/script.js",
             "projects/index.html", "projects/styles.css", "projects/script.js",
             "projects/archived/index.html", "projects/archived/styles.css",

@@ -13,7 +13,7 @@
     /* Display */
     display: inline-block;
     width: 80%;
-    height: 250px;
+    height: 200px;
     padding: 0 20px 20px 20px;
     border-radius: 30px;
     margin: 20px 0;
@@ -31,7 +31,6 @@
     display: inline-block;
     vertical-align: top;
     width: 400px;
-    height: 600px;
     padding: 0 20px 20px 20px;
     border-radius: 30px;
     margin: 20px;
@@ -55,7 +54,9 @@
 }
 .archived-project-link {
     /* Display */
+    display: block;
     width: 100%;
+    margin: 15px;
     /* Text */
     font-family: var(--sans-serif);
     font-size: 24px;
