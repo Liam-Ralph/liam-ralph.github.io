@@ -7,6 +7,7 @@
  - Improved code.
  - Removed unnecessary downloads.
  - Removed copies of p5.js projects (setup GitHub Pages in related repo instead).
+ - Removed large downloads from history.
 
 ## Version 1.2.16 (November 2026)
 
