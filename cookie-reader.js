@@ -1,6 +1,6 @@
 export function readCookie(name) {
     let cookies = document.cookie.split("; ");
-    for (const cookie in cookies) {
+    for (const cookie of cookies) {
         if (cookie.startsWith(name + "=")) {
             const cookieValue = cookie.replace(name + "=", "").trim();
             if (cookieValue.length < 100) {
