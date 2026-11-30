@@ -4,7 +4,7 @@ const startTime = new Date();
 
 // Import
 
-import { languages, projects, licenses } from "/data-loader.js";
+import { languages, projects, licenseTypes, licenses } from "/data-loader.js";
 
 // Summary Counters
 
@@ -78,61 +78,56 @@ for (const project of projectsByLines) {
 
 }
 
-// Licenses Pie Chart
+// Licenses Pie Chart and Legend
 
-let pieChartBox = document.getElementsByClassName("large-pie-chart")[0];
-
+let pieChartBox = document.getElementById("licenses-pie-chart");
 let pieChart = document.createElement("div");
 pieChart.className = "large-pie";
 let backgroundImage = "conic-gradient(";
 let currentPct = 0;
+
+let lastType = null;
+let legendElements = [];
+
 for (let i = 0; i < licenses.length; i++) {
-    const licPct = Math.round(licenses[i].projects / projects.length * 100);
-    backgroundImage += licenses[i].color + " " + currentPct + "% ";
-    currentPct += licPct;
+
+    const license = licenses[i];
+    const licensePct = license.projects / projects.length * 100;
+
+    // Chart
+
+    backgroundImage += `${license.color} ${currentPct}% `;
+    currentPct += licensePct;
     backgroundImage += currentPct + "%";
-    if (i != licenses.length - 1) {
+    if (i != licenses.length - 1)
         backgroundImage += ", ";
-    }
-}
-backgroundImage += ")";
-pieChart.style.backgroundImage = backgroundImage;
 
-pieChartBox.appendChild(pieChart);
+    // Legend
 
-// Licenses Pie Chart Legend
-
-let typeIndex = -1;
-let typeNames = ["Free and Open Source Software", "Public, Rights Reserved", "Proprietary"];
-let typeColors = ["#00FF00", "#FF8000", "#FF0000"];
-
-for (const license of licenses) {
-
-    if (license.type > typeIndex) {
-
-        typeIndex += 1;
+    if (license.type != lastType) {
+        lastType = license.type;
         let typeLegend = document.createElement("p");
         typeLegend.className = "legend-category";
-        typeLegend.style.color = typeColors[typeIndex];
-        typeLegend.textContent = typeNames[typeIndex];
-        
-        pieChartBox.appendChild(typeLegend);
-
+        typeLegend.style.color = license.type.color;
+        typeLegend.textContent = license.type.name;
+        legendElements.push(typeLegend);
     }
 
     let licenseLegend = document.createElement("p");
     licenseLegend.className = "stats-legend";
     licenseLegend.style.backgroundColor = license.color;
-    licenseLegend.textContent = license.name + ": " +
-        license.projects + " Projects (" +
-        Math.round(license.projects / projects.length * 100) + "%)";
-    if (license.projects == 1) {
-        licenseLegend.textContent = licenseLegend.textContent.replace("Projects", "Project");
-    }
-
-    pieChartBox.appendChild(licenseLegend);
+    licenseLegend.textContent = `${license.name}: ${license.projects} ` +
+        `Project${license.projects > 1 ? "s" : ""} (${Math.round(licensePct)}%)`;
+    legendElements.push(licenseLegend);
 
 }
+
+backgroundImage += ")";
+pieChart.style.backgroundImage = backgroundImage;
+pieChartBox.appendChild(pieChart);
+
+for (const element of legendElements)
+    pieChartBox.appendChild(element);
 
 // Project Tiles
 
@@ -152,45 +147,47 @@ for (let i = projects.length - 1; i >= 0; i--) {
         let projectTitle = document.createElement("p");
         projectTitle.className = "stats-title";
         projectTitle.textContent = project.name;
-
         projectBox.appendChild(projectTitle);
 
-        // Project Pie Chart
+        // Project Pie Chart and Legend
 
         let projectPie = document.createElement("div");
         projectPie.className = "stats-pie";
         let backgroundImage = "conic-gradient(";
         let currentPct = 0;
-        for (let ii = 0; ii < project.languages.length; ii++) {
-            const langPct = Math.round(project.linesList[ii] / project.lines * 100);
-            backgroundImage += project.languages[ii].color + " " + currentPct + "% ";
-            currentPct += langPct;
-            backgroundImage += currentPct + "%";
-            if (ii != project.languages.length - 1) {
-                backgroundImage += ", ";
-            }
-        }
-        backgroundImage += ")";
-        projectPie.style.backgroundImage = backgroundImage;
 
-        projectBox.appendChild(projectPie);
-
-        // Project Pie Chart Legend
+        let legendElements = [];
 
         for (let ii = 0; ii < project.languages.length; ii++) {
 
             const language = project.languages[ii];
+            const langPct = project.linesList[ii] / project.lines * 100;
+
+            // Chart
+
+            backgroundImage += `${language.color} ${currentPct}% `;
+            currentPct += langPct;
+            backgroundImage += currentPct + "%";
+            if (ii != project.languages.length - 1)
+                backgroundImage += ", ";
+
+            // Legend
 
             let languageLegend = document.createElement("p");
             languageLegend.className = "stats-legend";
             languageLegend.style.backgroundColor = language.color;
-            languageLegend.textContent = language.name + ": " +
-                project.linesList[ii] + " LoC (" +
-                Math.round(project.linesList[ii] / project.lines * 100) + "%)";
-
-            projectBox.appendChild(languageLegend);
+            languageLegend.textContent = `${language.name}: ` +
+                `${project.linesList[ii]} LoC (${Math.round(langPct)}%)`;
+            legendElements.push(languageLegend);
 
         }
+
+        backgroundImage += ")";
+        projectPie.style.backgroundImage = backgroundImage;
+        projectBox.appendChild(projectPie);
+
+        for (const element of legendElements)
+            projectBox.appendChild(element);
 
         document.getElementById("projects-tile-container").appendChild(projectBox);
 

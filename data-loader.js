@@ -14,6 +14,15 @@ class Language {
     }
 }
 
+// License Type
+
+class LicenseType {
+    constructor(name, color) {
+        this.name = name;
+        this.color = color;
+    }
+}
+
 // Project License
 
 class License {
@@ -21,11 +30,6 @@ class License {
         this.name = name;
         this.shortName = shortName;
         this.type = type;
-        /*
-        1 - Free and Open Source Software
-        2 - Public, Rights Reserved
-        3 - Proprietary
-        */
         this.color = color;
         this.projects = 0;
     }
@@ -58,24 +62,33 @@ async function loadData() {
 
     // Languages
 
-    let python = new Language("Python", ["py"], "#0000AA", "#", ["\"\"\"", "\"\"\""]);
-    // let java = new Language("Java", ["java"], "#AA0000");
-    let html = new Language("HTML", ["html"], "#DD4000", "", ["<!--", "-->"]);
-    let css = new Language("CSS", ["css"], "#600090", "");
-    let javaScript = new Language("JavaScript", ["js"], "#DDAA00");
-    let c = new Language("C", ["c", "h"], "#5050a0");
-    let cpp = new Language("C++", ["cpp", "hpp"], "#202040");
-    // let cSharp = new Language("C#", ["cs"], "#080820");
-    let shell = new Language("Shell", ["sh", "bash"], "#808080", "#", []);
-    let languages = [python, html, css, javaScript, c, cpp, shell];
+    const python = new Language("Python", ["py"], "#0000AA", "#", ["\"\"\"", "\"\"\""]);
+    // const java = new Language("Java", ["java"], "#AA0000");
+    const html = new Language("HTML", ["html"], "#DD4000", "", ["<!--", "-->"]);
+    const css = new Language("CSS", ["css"], "#600090", "");
+    const javaScript = new Language("JavaScript", ["js"], "#DDAA00");
+    const c = new Language("C", ["c", "h"], "#5050a0");
+    const cpp = new Language("C++", ["cpp", "hpp"], "#202040");
+    // const cSharp = new Language("C#", ["cs"], "#080820");
+    const shell = new Language("Shell", ["sh", "bash"], "#808080", "#", []);
+    const languages = [python, html, css, javaScript, c, cpp, shell];
+
+    // License Types
+
+    const foss = new LicenseType("Free and Open Source Software", "#00FF00");
+    const publicRightsReserved = new LicenseType("Public, Rights Reserved", "#FF8000");
+    const proprietary = new LicenseType("Proprietary", "#FF0000");
+    const licenseTypes = [foss, publicRightsReserved, proprietary];
 
     // Licenses
 
-    let mit = new License("MIT License", "MIT", 0, "#00AA00");
-    let gpl3 = new License("GNU General Public License v3.0", "GPLv3", 0, "#008000");
-    let rightsReserved = new License("All Rights Reserved", "Rights Reserved", 1, "#DD8000");
-    // let proprietary = new License("Proprietary", "Proprietary", 2, "#800000");
-    let licenses = [mit, gpl3, rightsReserved];
+    const mit = new License("MIT License", "MIT", foss, "#00AA00");
+    const gpl3 = new License("GNU General Public License v3.0", "GPLv3", foss, "#008000");
+    const rightsReserved = new License(
+        "All Rights Reserved", "Rights Reserved", publicRightsReserved, "#DD8000"
+    );
+    // const proprietary = new License("Proprietary", "Proprietary", proprietary, "#800000");
+    const licenses = [mit, gpl3, rightsReserved];
 
     // Projects
 
@@ -125,11 +138,11 @@ async function loadData() {
         ],
         ["CMake", "Qt", "Linux", "libgit2"], false
     )
-    let projects = [biomeGen, pwrStatGUI, website, blackLite, gitLoCHistory];
+    const projects = [biomeGen, pwrStatGUI, website, blackLite, gitLoCHistory];
 
     // Attempting to Read Cookies
 
-    let cookie = readCookie("projects");
+    const cookie = readCookie("projects");
 
     if (cookie != "") {
 
@@ -305,36 +318,11 @@ async function loadData() {
             // Sort Project Languages
 
             let numLangs = project.languages.length
-
-            for (let ii = 0; ii < numLangs - 1; ii++) {
-
-                let swapped = false;
-
-                for (let iii = 0; iii < numLangs - ii - 1; iii++) {
-
-                    if (project.linesList[iii] < project.linesList[iii + 1]) {
-
-                        let temp = project.languages[iii];
-                        project.languages[iii] = project.languages[iii + 1];
-                        project.languages[iii + 1] = temp;
-
-                        temp = project.linesList[iii];
-                        project.linesList[iii] = project.linesList[iii + 1];
-                        project.linesList[iii + 1] = temp;
-
-                        swapped = true;
-
-                    }
-
-                }
-
-                if (!swapped) {
-                    break;
-                }
-
-            }
+            project.languages.sort(function(a, b) { return b.lines - a.lines });
 
             // Add Project Info to Cookie
+
+            let cookie = "";
 
             cookie += project.version.trim() + "_";
 
@@ -362,7 +350,7 @@ async function loadData() {
 
     }
 
-    return [languages, projects, licenses, gitLoCHistory.version, pwrStatGUI.version];
+    return [languages, projects, licenseTypes, licenses, gitLoCHistory.version, pwrStatGUI.version];
 
 }
 
@@ -380,14 +368,15 @@ import { readCookie } from "/cookie-reader.js";
 const responses = await loadData();
 const languages = responses[0];
 const projects = responses[1];
-const licenses = responses[2];
+const licenseTypes = responses[2];
+const licenses = responses[3];
 // Specific project versions used
-const gitLoCHistoryVersion = responses[3];
-const pwrStatGUIVersion = responses[4];
+const gitLoCHistoryVersion = responses[4];
+const pwrStatGUIVersion = responses[5];
 
 // Export Data
 
-export { languages, projects, licenses, gitLoCHistoryVersion, pwrStatGUIVersion };
+export { languages, projects, licenseTypes, licenses, gitLoCHistoryVersion, pwrStatGUIVersion };
 
 // Log Script Time
 
