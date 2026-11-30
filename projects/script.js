@@ -2,7 +2,7 @@
 
 const startTime = new Date();
 
-// Import From Data Loader
+// Imports
 
 import { formatTime } from "/format-time.js"
 import { projects } from "/data-loader.js";
@@ -94,7 +94,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
     projectBox.appendChild(projectLoc);
 
     if (project.languages.length != 0) {
-        for (let ii in project.languages) {
+        for (let ii = 0; ii < project.languages.length; ii++) {
             const language = project.languages[ii];
             const width = project.linesList[ii] / project.lines * 350;
             let languageBar = document.createElement("div");

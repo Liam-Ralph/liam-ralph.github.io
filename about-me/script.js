@@ -2,7 +2,7 @@
 
 const startTime = new Date();
 
-// Import From Data Loader
+// Imports
 
 import { formatTime } from "../format-time.js";
 import { projects } from "/data-loader.js";

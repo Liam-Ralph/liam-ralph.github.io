@@ -2,72 +2,37 @@
 
 const startTime = new Date();
 
-// Import From Data Loader
+// Import
 
 import { languages, projects, licenses } from "/data-loader.js";
 
 // Summary Counters
 
 document.getElementById("projects-counter").textContent = projects.length + " Projects";
-
 document.getElementById("languages-counter").textContent = languages.length + " Languages";
 
 let totLines = 0;
-for (const project of projects) {
+for (const project of projects)
     totLines += project.lines;
-}
 document.getElementById("loc-counter").textContent = totLines + " Lines of Code";
 
 // Legend
 
 for (const lang of languages) {
-
     let legendItem = document.createElement("div");
     legendItem.className = "legend-item";
     legendItem.style.backgroundColor = lang.color;
     legendItem.textContent = lang.name;
-
     document.getElementById("legend-box").appendChild(legendItem);
-
 }
 
 // Sorting Languages and Projects
 
-let languagesByProjects = languages.slice();
-
-for (let i = 0; i < languagesByProjects.length - 1; i++) {
-    for (let ii = 0; ii < languagesByProjects.length - i - 1; ii++) {
-        if (languagesByProjects[ii].projects.length < languagesByProjects[ii + 1].projects.length) {
-            const temp = languagesByProjects[ii];
-            languagesByProjects[ii] = languagesByProjects[ii + 1];
-            languagesByProjects[ii + 1] = temp;
-        }
-    }
-}
-
-let languagesByLines = languages.slice();
-
-for (let i = 0; i < languagesByLines.length - 1; i++) {
-    for (let ii = 0; ii < languagesByLines.length - i - 1; ii++) {
-        if (languagesByLines[ii].lines < languagesByLines[ii + 1].lines) {
-            const temp = languagesByLines[ii];
-            languagesByLines[ii] = languagesByLines[ii + 1];
-            languagesByLines[ii + 1] = temp;
-        }
-    }
-}
-
-let projectsByLines = projects.slice();
-
-for (let i = 0; i < projectsByLines.length - 1; i++) {
-    for (let ii = 0; ii < projectsByLines.length - i - 1; ii++) {
-        if (projectsByLines[ii].lines < projectsByLines[ii + 1].lines) {
-            const temp = projectsByLines[ii];
-            projectsByLines[ii] = projectsByLines[ii + 1];
-            projectsByLines[ii + 1] = temp;
-        }
-    }
-}
+let languagesByProjects = languages.toSorted(
+    function(a, b) { return b.projects.length - a.projects.length }
+);
+let languagesByLines = languages.toSorted(function(a, b) { return b.lines - a.lines });
+let projectsByLines = projects.toSorted(function(a, b) { return b.lines - a.lines });
 
 // Projects Bar Chart
 
@@ -79,30 +44,30 @@ for (const project of projectsByLines) {
     let barsContainer = document.createElement("div");
     barsContainer.className = "bars-container";
 
-    for (let ii in project.languages) {
+    for (let ii = 0; ii < project.languages.length; ii++) {
+
+        const firstBar = ii === 0;
 
         let bar = document.createElement("div");
-        bar.className = "chart-bar";
-        if (ii == 0) {
+        if (firstBar)
             bar.className = "chart-bar chart-first-bar";
-        }
+        else
+            bar.className = "chart-bar"
+
         bar.style.width = (project.linesList[ii] * maxWidth) + "px";
         bar.style.backgroundColor = project.languages[ii].color;
+
         if (window.innerWidth >= 1500) {
-            if (ii == 0) {
-                bar.textContent = "  " + project.name + ": " + project.lines +
-                    " Lines of Code (" + Math.round(project.lines / totLines * 100) + "%)\n  " +
-                    project.linesList[ii] + " LoC (" +
-                    Math.round(project.linesList[ii] / project.lines * 100) + "%)";
-            } else {
-                bar.textContent = "\n  " + project.linesList[ii] + " LoC (" +
-                    Math.round(project.linesList[ii] / project.lines * 100) + "%)";
-            }
+            let textContent = `\n  ${project.linesList[ii]} LoC ` +
+                `(${Math.round(project.linesList[ii] / project.lines * 100)}%)`; // Second Line
+            if (firstBar)
+                textContent = `  ${project.name}: ${project.lines} Lines of Code ` +
+                    `(${Math.round(project.lines / totLines * 100)}%)` + // First line
+                    textContent
+            bar.textContent = textContent;
         } else {
-            if (ii == 0) {
+            if (firstBar)
                 bar.textContent = "\n  " + project.name + ": " + project.lines + " LoC";
-                bar.style.textAlign = "left";
-            }
         }
 
         barsContainer.appendChild(bar);

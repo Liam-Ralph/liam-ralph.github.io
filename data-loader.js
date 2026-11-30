@@ -371,7 +371,7 @@ async function loadData() {
 
 const startTime = new Date();
 
-// Import Cookie Reader
+// Imports
 
 import { readCookie } from "/cookie-reader.js";
 
