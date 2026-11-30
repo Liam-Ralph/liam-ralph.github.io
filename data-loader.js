@@ -108,7 +108,7 @@ async function loadData() {
     );
     let blackLite = new Project(
         "BlackLite", "A simple, dark theme for Visual Studio Code.", mit, "October 2025", [],
-        ["Visual Studio Code"]
+        ["Visual Studio Code"], false
     );
     let gitLoCHistory = new Project(
         "Git LoC History",
