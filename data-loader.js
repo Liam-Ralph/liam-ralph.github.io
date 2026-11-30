@@ -34,7 +34,7 @@ class License {
 // Project
 
 class Project {
-    constructor(name, tagline, license, releaseDate, filePaths, tags) {
+    constructor(name, tagline, license, releaseDate, filePaths, tags, logoPNG = true) {
         this.name = name;
         this.pathName = name.toLowerCase().replaceAll(" ", "-").replaceAll("--", "-");
         this.tagline = tagline;
@@ -47,6 +47,7 @@ class Project {
         this.linesList = [];
         this.lines = 0;
         this.tags = tags;
+        this.logoPNG = logoPNG;
     }
 }
 
@@ -122,7 +123,7 @@ async function loadData() {
             "src/infowindow.cpp", "src/infowindow.hpp",
             "pkg/build.sh", "pkg/package.sh"
         ],
-        ["CMake", "Qt", "Linux", "libgit2"]
+        ["CMake", "Qt", "Linux", "libgit2"], false
     )
     let projects = [biomeGen, pwrStatGUI, website, blackLite, gitLoCHistory];
 
@@ -361,7 +362,7 @@ async function loadData() {
 
     }
 
-    return [languages, projects, licenses];
+    return [languages, projects, licenses, gitLoCHistory.version, pwrStatGUI.version];
 
 }
 
@@ -380,10 +381,13 @@ const responses = await loadData();
 const languages = responses[0];
 const projects = responses[1];
 const licenses = responses[2];
+// Specific project versions used
+const gitLoCHistoryVersion = responses[3];
+const pwrStatGUIVersion = responses[4];
 
 // Export Data
 
-export { languages, projects, licenses };
+export { languages, projects, licenses, gitLoCHistoryVersion, pwrStatGUIVersion };
 
 // Log Script Time
 

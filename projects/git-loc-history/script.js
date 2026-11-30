@@ -4,35 +4,24 @@ const startTime = new Date();
 
 // Find PwrStat GUI Version
 
-import { projects } from "/data-loader.js";
-
-let version;
-for (const project of projects) {
-    if (project.name === "Git LoC History") {
-        version = project.version;
-        break;
-    }
-}
+import { formatTime } from "/format-time.js";
+import { gitLoCHistoryVersion } from "/data-loader.js";
 
 // Load Download Links
 
 document.getElementById("download-link-deb").href =
     "https://github.com/Liam-Ralph/git-loc-history/releases/download/v" +
-    `${version}/git-loc-history_${version}_x86_64.deb`;
+    `${gitLoCHistoryVersion}/git-loc-history_${gitLoCHistoryVersion}_x86_64.deb`;
 document.getElementById("download-link-deb-lts").href =
     "https://github.com/Liam-Ralph/git-loc-history/releases/download/v" +
-    `${version}/git-loc-history-lts_${version}_x86_64.deb`;
+    `${gitLoCHistoryVersion}/git-loc-history-lts_${gitLoCHistoryVersion}_x86_64.deb`;
 document.getElementById("download-link-rpm").href =
     "https://github.com/Liam-Ralph/git-loc-history/releases/download/v" +
-    `${version}/git-loc-history_${version}_x86_64.rpm`;
+    `${gitLoCHistoryVersion}/git-loc-history_${gitLoCHistoryVersion}_x86_64.rpm`;
 document.getElementById("download-link-pacman").href =
     "https://github.com/Liam-Ralph/git-loc-history/releases/download/v" +
-    `${version}/git-loc-history_${version}_x86_64.pkg.tar.zst`;
+    `${gitLoCHistoryVersion}/git-loc-history_${gitLoCHistoryVersion}_x86_64.pkg.tar.zst`;
 
 // Log Script Time
 
-const endTime = new Date();
-console.log(
-    (endTime - startTime).toString().padStart(5) + "ms " + // script time
-    ("/projects/git-loc-history/script.js") // script path
-);
+console.log(formatTime(startTime, new Date()) + "/projects/git-loc-history/script.js");

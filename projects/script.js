@@ -4,6 +4,7 @@ const startTime = new Date();
 
 // Import From Data Loader
 
+import { formatTime } from "/format-time.js"
 import { projects } from "/data-loader.js";
 
 const pinnedProjectNames = [];
@@ -21,17 +22,17 @@ for (let i = projects.length - 1; i >= 0; i--) {
 
     let projectLogo = document.createElement("img");
     projectLogo.className = "project-logo";
-    projectLogo.src = `/images/projects/${project.pathName}/logo.png`;
+    if (project.logoPNG)
+        projectLogo.src = `/images/projects/${project.pathName}/logo.png`;
+    else
+        projectLogo.src = `/images/projects/${project.pathName}/logo.svg`;
     projectLogo.alt = project.name + " Logo";
-
     projectBox.appendChild(projectLogo);
 
-    // Project Link
+    // Project Title
 
     let projectLink = document.createElement("a");
     projectLink.href = "/projects/" + project.pathName;
-
-    // Project Title
 
     let projectTitle = document.createElement("p");
     projectTitle.className = "project-title offwhite-hover";
@@ -45,7 +46,6 @@ for (let i = projects.length - 1; i >= 0; i--) {
     let projectTagline = document.createElement("p");
     projectTagline.className = "project-tagline";
     projectTagline.textContent = project.tagline;
-
     projectBox.appendChild(projectTagline);
 
     // Project Tags
@@ -58,12 +58,11 @@ for (let i = projects.length - 1; i >= 0; i--) {
         projectBox.appendChild(projectTagLang);
     }
 
-    let projectTagLic = document.createElement("p");
-    projectTagLic.className = "project-tag";
-    projectTagLic.textContent = project.license.shortName;
-    projectTagLic.style.backgroundColor = project.license.color;
-
-    projectBox.appendChild(projectTagLic);
+    let projectTagLicense = document.createElement("p");
+    projectTagLicense.className = "project-tag";
+    projectTagLicense.textContent = project.license.shortName;
+    projectTagLicense.style.backgroundColor = project.license.color;
+    projectBox.appendChild(projectTagLicense);
 
     for (const tag of project.tags) {
         let projectTagOther = document.createElement("p");
@@ -73,18 +72,18 @@ for (let i = projects.length - 1; i >= 0; i--) {
         projectBox.appendChild(projectTagOther);
     }
 
-    // Project Release Date and Version
+    // Project Release Date
 
     let projectDate = document.createElement("p");
     projectDate.className = "project-text";
     projectDate.textContent = "Released " + project.releaseDate;
-
     projectBox.appendChild(projectDate);
+
+    // Project Version
 
     let projectVersion = document.createElement("p");
     projectVersion.className = "project-text";
     projectVersion.textContent = "Version " + project.version;
-
     projectBox.appendChild(projectVersion);
 
     // Project Lines of Code
@@ -92,13 +91,10 @@ for (let i = projects.length - 1; i >= 0; i--) {
     let projectLoc = document.createElement("p");
     projectLoc.className = "project-text";
     projectLoc.textContent = "Lines of Code: " + project.lines;
-
     projectBox.appendChild(projectLoc);
 
     if (project.languages.length != 0) {
-
         for (let ii in project.languages) {
-
             const language = project.languages[ii];
             const width = project.linesList[ii] / project.lines * 350;
             let languageBar = document.createElement("div");
@@ -106,22 +102,17 @@ for (let i = projects.length - 1; i >= 0; i--) {
             languageBar.textContent = language.name.replace("JavaScript", "Java\u00ADScript");
             languageBar.style.width = width.toString() + "px";
             languageBar.style.backgroundColor = language.color;
-            if (width < 75) {
+            if (width < 75)
                 languageBar.style.direction = "rtl";
-            }
-
             projectBox.appendChild(languageBar);
-
         }
-
     }
 
     // Append Children
 
     document.getElementById("section-recent").appendChild(projectBox);
-    if (pinnedProjectNames.includes(project.name)) {
+    if (pinnedProjectNames.includes(project.name))
         document.getElementById("section-pinned").appendChild(projectBox.cloneNode(true));
-    }
 
 }
 
@@ -134,8 +125,4 @@ document.getElementById("projects-counter").textContent = projects.length + " Pr
 
 // Log Script Time
 
-const endTime = new Date();
-console.log(
-    (endTime - startTime).toString().padStart(5) + "ms " + // script time
-    ("/projects/script.js") // script path
-);
+console.log(formatTime(startTime, new Date()) + "/projects/script.js");
