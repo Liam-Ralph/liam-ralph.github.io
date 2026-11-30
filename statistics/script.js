@@ -4,6 +4,7 @@ const startTime = new Date();
 
 // Import
 
+import { formatTime } from "/format-time.js";
 import { languages, projects, licenseTypes, licenses } from "/data-loader.js";
 
 // Summary Counters
@@ -28,11 +29,9 @@ for (const lang of languages) {
 
 // Sorting Languages and Projects
 
-let languagesByProjects = languages.toSorted(
-    function(a, b) { return b.projects.length - a.projects.length }
-);
-let languagesByLines = languages.toSorted(function(a, b) { return b.lines - a.lines });
-let projectsByLines = projects.toSorted(function(a, b) { return b.lines - a.lines });
+const languagesByLines = languages.toSorted((a, b) => b.lines - a.lines);
+const projectsByLines = projects.toSorted((a, b) => b.lines - a.lines);
+const languagesByProjects = languages.toSorted((a, b) => b.projects.length - a.projects.length);
 
 // Projects Bar Chart
 
@@ -117,7 +116,7 @@ for (let i = 0; i < licenses.length; i++) {
     licenseLegend.className = "stats-legend";
     licenseLegend.style.backgroundColor = license.color;
     licenseLegend.textContent = `${license.name}: ${license.projects} ` +
-        `Project${license.projects > 1 ? "s" : ""} (${Math.round(licensePct)}%)`;
+        `Project${license.projects === 1 ? "" : "s"} (${Math.round(licensePct)}%)`;
     legendElements.push(licenseLegend);
 
 }
@@ -201,35 +200,29 @@ barChart = document.getElementById("languages-bar-chart-1");
 maxWidth = (barChart.offsetWidth - 60) / languagesByLines[0].lines;
 
 for (const language of languagesByLines) {
-
     let bar = document.createElement("div");
     bar.className = "chart-bar";
     bar.style.width = (language.lines * maxWidth) + "px";
     bar.style.backgroundColor = language.color;
-    bar.textContent = "  " + language.name + "\n  " +
-        language.lines + " LoC (" +
-        Math.round(language.lines / totLines * 100) + "%)";
-
+    bar.textContent = `  ${language.name}\n` +
+        `  ${language.lines} LoC (${Math.round(language.lines / totLines * 100)}%)`;
     barChart.appendChild(bar);
-
 }
 
 // Languages Pie Chart
 
-pieChartBox = document.getElementsByClassName("large-pie-chart")[1];
-
+pieChartBox = document.getElementById("language-pie-chart");
 pieChart = document.createElement("div");
 pieChart.className = "large-pie";
 backgroundImage = "conic-gradient(";
 currentPct = 0;
+
 for (let i = 0; i < languagesByLines.length; i++) {
-    const langPct = Math.round(languagesByLines[i].lines / totLines * 100);
-    backgroundImage += languagesByLines[i].color + " " + currentPct + "% ";
-    currentPct += langPct;
+    backgroundImage += `${languagesByLines[i].color} ${currentPct}% `;
+    currentPct += languagesByLines[i].lines / totLines * 100;
     backgroundImage += currentPct + "%";
-    if (i != languages.length - 1) {
+    if (i != languages.length - 1)
         backgroundImage += ", ";
-    }
 }
 backgroundImage += ")";
 pieChart.style.backgroundImage = backgroundImage;
@@ -242,28 +235,17 @@ barChart = document.getElementById("languages-bar-chart-2");
 maxWidth = (barChart.offsetWidth - 60) / languagesByProjects[0].projects.length;
 
 for (const language of languagesByProjects) {
-
     const projectsLength = language.projects.length;
-
     let bar = document.createElement("div");
     bar.className = "chart-bar";
     bar.style.width = (projectsLength * maxWidth) + "px";
     bar.style.backgroundColor = language.color;
-    bar.textContent = "  " + language.name + "\n  " +
-        projectsLength + " Projects (" +
-        Math.round(projectsLength / projects.length * 100) + "%)";
-    if (projectsLength == 1) {
-        bar.textContent = bar.textContent.replace("Projects", "Project");
-    }
-
+    bar.textContent = ` ${language.name}\n` +
+        `  ${projectsLength} Project${projectsLength === 1 ? "" : "s"} ` +
+        `(${Math.round(projectsLength / projects.length * 100)}%)`;
     barChart.appendChild(bar);
-
 }
 
 // Log Script Time
 
-const endTime = new Date();
-console.log(
-    (endTime - startTime).toString().padStart(5) + "ms " + // script time
-    ("/statistics/script.js") // script path
-);
+console.log(formatTime(startTime, new Date()) + "/statistics.script.js");

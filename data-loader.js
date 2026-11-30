@@ -62,16 +62,16 @@ async function loadData() {
 
     // Languages
 
-    const python = new Language("Python", ["py"], "#0000AA", "#", ["\"\"\"", "\"\"\""]);
-    // const java = new Language("Java", ["java"], "#AA0000");
-    const html = new Language("HTML", ["html"], "#DD4000", "", ["<!--", "-->"]);
-    const css = new Language("CSS", ["css"], "#600090", "");
-    const javaScript = new Language("JavaScript", ["js"], "#DDAA00");
-    const c = new Language("C", ["c", "h"], "#5050a0");
-    const cpp = new Language("C++", ["cpp", "hpp"], "#202040");
-    // const cSharp = new Language("C#", ["cs"], "#080820");
-    const shell = new Language("Shell", ["sh", "bash"], "#808080", "#", []);
-    const languages = [python, html, css, javaScript, c, cpp, shell];
+    let python = new Language("Python", ["py"], "#0000AA", "#", ["\"\"\"", "\"\"\""]);
+    // let java = new Language("Java", ["java"], "#AA0000");
+    let html = new Language("HTML", ["html"], "#DD4000", "", ["<!--", "-->"]);
+    let css = new Language("CSS", ["css"], "#600090", "");
+    let javaScript = new Language("JavaScript", ["js"], "#DDAA00");
+    let c = new Language("C", ["c", "h"], "#5050a0");
+    let cpp = new Language("C++", ["cpp", "hpp"], "#202040");
+    // let cSharp = new Language("C#", ["cs"], "#080820");
+    let shell = new Language("Shell", ["sh", "bash"], "#808080", "#", []);
+    let languages = [python, html, css, javaScript, c, cpp, shell];
 
     // License Types
 
@@ -317,11 +317,15 @@ async function loadData() {
 
             // Sort Project Languages
 
-            let numLangs = project.languages.length
-            project.languages.sort(function(a, b) { return b.lines - a.lines });
+            const order = project.languages.map((_, i) => i).sort(
+                (a, b) => project.languages[b].lines - project.languages[a].lines
+            );
+            project.languages = order.map(i => project.languages[i]);
+            project.linesList = order.map(i => project.linesList[i]);
 
             // Add Project Info to Cookie
 
+            let numLangs = project.languages.length
             let cookie = "";
 
             cookie += project.version.trim() + "_";
