@@ -142,9 +142,9 @@ async function loadData() {
 
     // Attempting to Read Cookies
 
-    const cookie = readCookie("projects");
+    let cookie = readCookie("projects");
 
-    if (cookie != "") {
+    if (cookie.length > 0) {
 
         let cookieSections = cookie.split("_");
         let i = 0;
@@ -326,7 +326,6 @@ async function loadData() {
             // Add Project Info to Cookie
 
             let numLangs = project.languages.length
-            let cookie = "";
 
             cookie += project.version.trim() + "_";
 

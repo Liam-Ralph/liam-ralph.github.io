@@ -3,11 +3,10 @@ export function readCookie(name) {
     for (const cookie of cookies) {
         if (cookie.startsWith(name + "=")) {
             const cookieValue = cookie.replace(name + "=", "").trim();
-            if (cookieValue.length < 100) {
+            if (cookieValue.length < 100)
                 console.log(`Cookie ${name}: ${cookieValue}`);
-            } else {
+            else
                 console.log(`Cookie ${name} length: ${cookieValue.length}`);
-            }
             return cookieValue;
         }
     }
