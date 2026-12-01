@@ -3,9 +3,9 @@
 // Language
 
 class Language {
-    constructor(name, ext, color, shortComment = "//", longComment = ["/*", "*/"]) {
+    constructor(name, exts, color, shortComment = "//", longComment = ["/*", "*/"]) {
         this.name = name;
-        this.ext = ext;
+        this.exts = exts;
         this.color = color;
         this.shortComment = shortComment;
         this.longComment = longComment;
@@ -77,8 +77,7 @@ async function loadData() {
 
     const foss = new LicenseType("Free and Open Source Software", "#00FF00");
     const publicRightsReserved = new LicenseType("Public, Rights Reserved", "#FF8000");
-    const proprietary = new LicenseType("Proprietary", "#FF0000");
-    const licenseTypes = [foss, publicRightsReserved, proprietary];
+    // const proprietary = new LicenseType("Proprietary", "#FF0000");
 
     // Licenses
 
@@ -149,38 +148,25 @@ async function loadData() {
         let cookieSections = cookie.split("_");
         let i = 0;
 
-        for (let ii in projects) {
-
-            let project = projects[ii];
+        for (const project of projects) {
 
             project.version = cookieSections[i++];
             
-            if (cookieSections[i] == "") {
+            if (cookieSections[i] == "") { // No code
                 i += 2;
                 continue;
             }
             let projectLangExts = cookieSections[i++].split("-");
             let projectLangLines = cookieSections[i++].split("-");
 
-            for (let iii in projectLangExts) {
-
-                let langExt = projectLangExts[iii];
-                let langLines = parseInt(projectLangLines[iii]);
-                let lang;
-
-                for (let iv in languages) {
-                    if (languages[iv].ext[0] == langExt) {
-                        lang = languages[iv];
-                        break;
-                    }
-                }
-
+            for (let i = 0; i < projectLangExts.length; i++) {
+                const langLines = parseInt(projectLangLines[i]);
+                const lang = languages.find((a) => a.exts[0] === projectLangExts[i]);
                 project.languages.push(lang);
                 project.linesList.push(langLines);
                 project.lines += langLines;
                 lang.projects.push(project);
                 lang.lines += langLines;
-
             }
 
         }
@@ -235,7 +221,7 @@ async function loadData() {
 
                 let fileLanguage;
                 for (let iii in languages) {
-                    if (languages[iii].ext.includes(project.filePaths[ii].split(".")[1])) {
+                    if (languages[iii].exts.includes(project.filePaths[ii].split(".")[1])) {
                         fileLanguage = languages[iii];
                     }
                 }
@@ -330,7 +316,7 @@ async function loadData() {
             cookie += project.version.trim() + "_";
 
             for (let ii = 0; ii < numLangs; ii++) {
-                cookie += project.languages[ii].ext[0];
+                cookie += project.languages[ii].exts[0];
                 if (ii != numLangs - 1) {
                     cookie += "-";
                 }
@@ -353,7 +339,7 @@ async function loadData() {
 
     }
 
-    return [languages, projects, licenseTypes, licenses, gitLoCHistory.version, pwrStatGUI.version];
+    return [languages, projects, licenses, gitLoCHistory.version, pwrStatGUI.version];
 
 }
 
@@ -371,15 +357,14 @@ import { readCookie } from "/cookie-reader.js";
 const responses = await loadData();
 const languages = responses[0];
 const projects = responses[1];
-const licenseTypes = responses[2];
-const licenses = responses[3];
+const licenses = responses[2];
 // Specific project versions used
-const gitLoCHistoryVersion = responses[4];
-const pwrStatGUIVersion = responses[5];
+const gitLoCHistoryVersion = responses[3];
+const pwrStatGUIVersion = responses[4];
 
 // Export Data
 
-export { languages, projects, licenseTypes, licenses, gitLoCHistoryVersion, pwrStatGUIVersion };
+export { languages, projects, licenses, gitLoCHistoryVersion, pwrStatGUIVersion };
 
 // Log Script Time
 

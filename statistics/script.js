@@ -5,7 +5,7 @@ const startTime = new Date();
 // Import
 
 import { formatTime } from "/format-time.js";
-import { languages, projects, licenseTypes, licenses } from "/data-loader.js";
+import { languages, projects, licenses } from "/data-loader.js";
 
 // Summary Counters
 
