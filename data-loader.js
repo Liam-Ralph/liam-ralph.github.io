@@ -141,7 +141,7 @@ async function loadData() {
 
     // Attempting to Read Cookies
 
-    let cookie = readCookie("projects");
+    const cookie = readCookie("projects");
 
     if (cookie.length != 0) {
 
@@ -172,6 +172,8 @@ async function loadData() {
         }
 
     } else {
+
+        let newCookie = "";
 
         // Getting Data on Projects
 
@@ -227,29 +229,6 @@ async function loadData() {
 
                 // Remove Multi-Line Comments
 
-                //
-
-                let result = "";
-                let searchIndex = 0;
-
-                while (searchIndex < fileText.length) {
-                    const startIndex = fileText.indexOf(startMarker, searchIndex);
-                    if (startIndex === -1) {
-                        result += fileText.substring(searchIndex);
-                        break;
-                    }
-
-                    result += fileText.substring(searchIndex, startIndex);
-
-                    const endIndex = fileText.indexOf(endMarker, startIndex + startMarker.length);
-                    if (endIndex === -1)
-                        break;
-
-                    searchIndex = endIndex + endMarker.length;
-                }
-
-                //
-
                 if (fileLanguage.longComment.length == 2) {
                     const fileTextCopy = fileText;
                     fileText = "";
@@ -262,9 +241,12 @@ async function loadData() {
                             break;
                         }
                         fileText += fileTextCopy.substring(endIndex, startIndex);
-                        endIndex = fileTextCopy.indexOf(fileLanguage.longComment[1], startIndex) +
-                            fileLanguage.longComment[1].length;
+                        endIndex = fileTextCopy.indexOf(
+                            fileLanguage.longComment[1],
+                            startIndex + fileLanguage.longComment[0].length
+                        );
                         if (endIndex === -1) break;
+                        endIndex += fileLanguage.longComment[1].length;
                     }
                 }
 
@@ -272,9 +254,8 @@ async function loadData() {
 
                 fileText = fileText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 
-                while (fileText.includes("\n\n")) {
+                while (fileText.includes("\n\n"))
                     fileText = fileText.replace("\n\n", "\n");
-                }
                 fileText = fileText.trim();
 
                 const fileLines = fileText.split("\n").length;
@@ -284,15 +265,15 @@ async function loadData() {
                 fileLanguage.lines += fileLines;
                 project.lines += fileLines;
 
-                if (!fileLanguage.projects.includes(project)) {
+                if (!fileLanguage.projects.includes(project))
                     fileLanguage.projects.push(project);
-                }
                 if (!project.languages.includes(fileLanguage)) {
                     project.languages.push(fileLanguage);
-                    project.linesList.push(0);
+                    project.linesList.push(fileLines);
+                } else {
+                    project.linesList[project.languages.indexOf(fileLanguage)] += fileLines;
                 }
 
-                project.linesList[project.languages.indexOf(fileLanguage)] += fileLines;
 
             }
 
@@ -308,28 +289,28 @@ async function loadData() {
 
             let numLangs = project.languages.length
 
-            cookie += project.version.trim() + "_";
+            newCookie += project.version.trim() + "_";
 
-            for (let ii = 0; ii < numLangs; ii++) {
-                cookie += project.languages[ii].exts[0];
-                if (ii != numLangs - 1) {
-                    cookie += "-";
-                }
+            const lastLanguage = project.languages[project.languages.length - 1];
+            for (const language of project.languages) {
+                newCookie += language.exts[0];
+                if (language != lastLanguage)
+                    newCookie += "-";
             }
-            cookie += "_";
+            newCookie += "_";
 
-            for (let ii = 0; ii < numLangs; ii++) {
-                cookie += project.linesList[ii].toString();
-                if (ii != numLangs - 1) {
-                    cookie += "-";
-                }
+            for (let i = 0; i < numLangs; i++) {
+                newCookie += project.linesList[i].toString();
+                if (i != numLangs - 1)
+                    // Can't use lastX becuase it's an integer; there could be matches
+                    newCookie += "-";
             }
             if (project != lastProject)
-                cookie += "_";
+                newCookie += "_";
 
         }
 
-        document.cookie = `projects=${cookie}; path=/;`;
+        document.cookie = `projects=${newCookie}; path=/;`;
 
     }
 
@@ -344,6 +325,7 @@ const startTime = new Date();
 
 // Imports
 
+import { formatTime } from "/format-time.js";
 import { readCookie } from "/cookie-reader.js";
 
 // Load Data
@@ -362,7 +344,4 @@ export { languages, projects, licenses, gitLoCHistoryVersion, pwrStatGUIVersion 
 
 // Log Script Time
 
-console.log(
-    (new Date() - startTime).toString().padStart(5) + "ms " + // script time
-    ("/data-loader.js") // script path
-);
+console.log(formatTime(startTime, new Date()) + "/data-loader.js");
