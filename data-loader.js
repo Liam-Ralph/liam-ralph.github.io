@@ -62,16 +62,16 @@ async function loadData() {
 
     // Languages
 
-    let python = new Language("Python", ["py"], "#0000AA", "#", ["\"\"\"", "\"\"\""]);
-    // let java = new Language("Java", ["java"], "#AA0000");
-    let html = new Language("HTML", ["html"], "#DD4000", "", ["<!--", "-->"]);
-    let css = new Language("CSS", ["css"], "#600090", "");
-    let javaScript = new Language("JavaScript", ["js"], "#DDAA00");
-    let c = new Language("C", ["c", "h"], "#5050a0");
-    let cpp = new Language("C++", ["cpp", "hpp"], "#202040");
-    // let cSharp = new Language("C#", ["cs"], "#080820");
-    let shell = new Language("Shell", ["sh", "bash"], "#808080", "#", []);
-    let languages = [python, html, css, javaScript, c, cpp, shell];
+    const python = new Language("Python", ["py"], "#0000AA", "#", ["\"\"\"", "\"\"\""]);
+    // const java = new Language("Java", ["java"], "#AA0000");
+    const html = new Language("HTML", ["html"], "#DD4000", "", ["<!--", "-->"]);
+    const css = new Language("CSS", ["css"], "#600090", "");
+    const javaScript = new Language("JavaScript", ["js"], "#DDAA00");
+    const c = new Language("C", ["c", "h"], "#5050a0");
+    const cpp = new Language("C++", ["cpp", "hpp"], "#202040");
+    // const cSharp = new Language("C#", ["cs"], "#080820");
+    const shell = new Language("Shell", ["sh", "bash"], "#808080", "#", []);
+    const languages = [python, html, css, javaScript, c, cpp, shell];
 
     // License Types
 
@@ -91,16 +91,16 @@ async function loadData() {
 
     // Projects
 
-    let biomeGen = new Project(
+    const biomeGen = new Project(
         "BiomeGen", "A map generation and visualization tool.", gpl3, "July 2025",
         ["src/main.c", "src/autorun.c"], ["UNIX", "libpng"]
     );
-    let pwrStatGUI = new Project(
+    const pwrStatGUI = new Project(
         "PwrStat GUI", "An app for viewing CyberPower UPS info.", gpl3, "July 2025",
         ["src/main.py", "pkg/compile.sh", "pkg/install-dependencies.sh", "pkg/package.sh"],
         ["Tkinter"]
     );
-    let website = new Project(
+    const website = new Project(
         "Website", "My personal website and project showcase.", rightsReserved, "August 2025",
         [
             "index.html", "styles.css", "elements.html",
@@ -118,11 +118,11 @@ async function loadData() {
         ],
         ["GitHub Pages"]
     );
-    let blackLite = new Project(
+    const blackLite = new Project(
         "BlackLite", "A simple, dark theme for Visual Studio Code.", mit, "October 2025", [],
         ["Visual Studio Code"], false
     );
-    let gitLoCHistory = new Project(
+    const gitLoCHistory = new Project(
         "Git LoC History",
         "An application to view repo's lines of code per commit.",
         mit, "August 2026",
@@ -143,7 +143,7 @@ async function loadData() {
 
     let cookie = readCookie("projects");
 
-    if (cookie.length > 0) {
+    if (cookie.length != 0) {
 
         let cookieSections = cookie.split("_");
         let i = 0;
@@ -175,102 +175,97 @@ async function loadData() {
 
         // Getting Data on Projects
 
-        for (let i = 0; i < projects.length; i++) {
+        const lastProject = projects[projects.length - 1];
 
-            let project = projects[i]
+        for (const project of projects) {
 
-            // Project URL Path Name
+            // Project URL Path Base
 
-            let urlName;
-            if (project.name == "Website") {
-                urlName = "/";
-            } else {
-                urlName = "https://raw.githubusercontent.com/Liam-Ralph/" + project.pathName +
-                    "/refs/heads/main/";
-            }
+            const urlBase = (project === website) ? "/" :
+                `https://raw.githubusercontent.com/Liam-Ralph/${project.pathName}/refs/heads/main/`;
 
             // Finding Project Version
 
-            let response = await fetch(urlName + "README.md");
-            const readmeLines = (await response.text()).split("\n");
-            for (let ii in readmeLines) {
-                if (readmeLines[ii].startsWith("### Version ")) {
-                    project.version = readmeLines[ii].replace("### Version ", "");
-                    break;
-                }
-            }
+            let response = await fetch(urlBase + "README.md");
+            const readme = (await response.text());
+            const startIndex = readme.indexOf("### Version ") + 12;
+            project.version = readme.substring(startIndex, readme.indexOf("\n", startIndex));
 
             // Fetch File Contents
 
             let urls = [];
-            for (let ii in project.filePaths) {
-                urls.push(urlName + project.filePaths[ii]);
-            }
+            for (let ii in project.filePaths)
+                urls.push(urlBase + project.filePaths[ii]);
             const promises = urls.map(file => fetch(file).then(r => r.text()));
             const fileTexts = await Promise.all(promises);
 
             // Counting Project Lines of Code
 
-            for (let ii in project.filePaths) {
+            for (let i = 0; i < project.filePaths.length; i++) {
 
                 // Remove Empty Lines and Indentation
 
-                let fileText = fileTexts[ii].replaceAll("    ", "").replaceAll("\n\n", "\n");
+                let fileText = fileTexts[i].replaceAll("    ", "")
+                while (fileText.includes("\n\n"))
+                    fileText = fileText.replaceAll("\n\n", "\n");
 
                 // Detect Language
 
-                let fileLanguage;
-                for (let iii in languages) {
-                    if (languages[iii].exts.includes(project.filePaths[ii].split(".")[1])) {
-                        fileLanguage = languages[iii];
-                    }
-                }
+                const filePathSplit = project.filePaths[i].split(".");
+                const fileExt = filePathSplit[filePathSplit.length - 1];
+                const fileLanguage = languages.find((a) => a.exts.includes(fileExt));
 
                 // Remove Single-Line Comments
 
                 if (fileLanguage.shortComment != "") {
-
-                    let fileLinesList = fileText.split("\n");
-
-                    for (let iii = 0; iii < fileLinesList.length; iii++) {
-                        let line = fileLinesList[iii].trim();
-                        if (line.startsWith(fileLanguage.shortComment) || line == "") {
-                            fileLinesList.splice(iii, 1);
-                            iii--;
-                        }
-                    }
-
-                    fileText = fileLinesList.join("\n");
-
+                    const fileLinesList = fileText.split("\n");
+                    fileText = "";
+                    for (const line of fileLinesList)
+                        if (!line.startsWith(fileLanguage.shortComment) && line.length != 0)
+                            fileText += line + "\n";
                 }
 
                 // Remove Multi-Line Comments
 
-                if (fileLanguage.longComment.length == 2) {
+                //
 
-                    let result = fileText;
+                let result = "";
+                let searchIndex = 0;
 
-                    while (true) {
-
-                        const startIndex = result.indexOf(fileLanguage.longComment[0]);
-                        if (startIndex == -1) {
-                            break;
-                        }
-
-                        const searchStart = startIndex + fileLanguage.longComment[0].length;
-                        const endIndex = result.indexOf(fileLanguage.longComment[1], searchStart);
-                        if (endIndex == -1) {
-                            result = result.substring(0, startIndex);
-                            break;
-                        }
-
-                        result = result.substring(0, startIndex) +
-                            result.substring(endIndex + fileLanguage.longComment[1].length);
-
+                while (searchIndex < fileText.length) {
+                    const startIndex = fileText.indexOf(startMarker, searchIndex);
+                    if (startIndex === -1) {
+                        result += fileText.substring(searchIndex);
+                        break;
                     }
 
-                    fileText = result;
+                    result += fileText.substring(searchIndex, startIndex);
 
+                    const endIndex = fileText.indexOf(endMarker, startIndex + startMarker.length);
+                    if (endIndex === -1)
+                        break;
+
+                    searchIndex = endIndex + endMarker.length;
+                }
+
+                //
+
+                if (fileLanguage.longComment.length == 2) {
+                    const fileTextCopy = fileText;
+                    fileText = "";
+                    let startIndex = 0;
+                    let endIndex = 0;
+                    while (true) {
+                        startIndex = fileTextCopy.indexOf(fileLanguage.longComment[0], endIndex);
+                        if (startIndex === -1) {
+                            fileText += fileTextCopy.substring(endIndex);
+                            break;
+                        }
+                        fileText += fileTextCopy.substring(endIndex, startIndex);
+                        endIndex = fileTextCopy.indexOf(fileLanguage.longComment[1], startIndex) +
+                            fileLanguage.longComment[1].length;
+                        if (endIndex === -1) break;
+                    }
                 }
 
                 // Finish Cleaning File, Calculate Lines
@@ -304,7 +299,7 @@ async function loadData() {
             // Sort Project Languages
 
             const order = project.languages.map((_, i) => i).sort(
-                (a, b) => project.languages[b].lines - project.languages[a].lines
+                (a, b) => project.linesList[b] - project.linesList[a]
             );
             project.languages = order.map(i => project.languages[i]);
             project.linesList = order.map(i => project.linesList[i]);
@@ -329,9 +324,8 @@ async function loadData() {
                     cookie += "-";
                 }
             }
-            if (i != projects.length - 1) {
+            if (project != lastProject)
                 cookie += "_";
-            }
 
         }
 

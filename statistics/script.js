@@ -43,9 +43,9 @@ for (const project of projectsByLines) {
     let barsContainer = document.createElement("div");
     barsContainer.className = "bars-container";
 
-    for (let ii = 0; ii < project.languages.length; ii++) {
+    let firstBar = true;
 
-        const firstBar = ii === 0;
+    for (let ii = 0; ii < project.languages.length; ii++) {
 
         let bar = document.createElement("div");
         if (firstBar)
@@ -70,6 +70,7 @@ for (const project of projectsByLines) {
         }
 
         barsContainer.appendChild(bar);
+        firstBar = false;
 
     }
 
@@ -87,10 +88,10 @@ let currentPct = 0;
 
 let lastType = null;
 let legendElements = [];
+const lastLicense = licenses[licenses.length - 1];
 
-for (let i = 0; i < licenses.length; i++) {
+for (const license of licenses) {
 
-    const license = licenses[i];
     const licensePct = license.projects / projects.length * 100;
 
     // Chart
@@ -98,7 +99,7 @@ for (let i = 0; i < licenses.length; i++) {
     backgroundImage += `${license.color} ${currentPct}% `;
     currentPct += licensePct;
     backgroundImage += currentPct + "%";
-    if (i != licenses.length - 1)
+    if (license != lastLicense)
         backgroundImage += ", ";
 
     // Legend
@@ -217,11 +218,12 @@ pieChart.className = "large-pie";
 backgroundImage = "conic-gradient(";
 currentPct = 0;
 
-for (let i = 0; i < languagesByLines.length; i++) {
-    backgroundImage += `${languagesByLines[i].color} ${currentPct}% `;
-    currentPct += languagesByLines[i].lines / totLines * 100;
+const lastLanguage = languagesByLines[languagesByLines.length - 1];
+for (const language of languagesByLines) {
+    backgroundImage += `${language.color} ${currentPct}% `;
+    currentPct += language.lines / totLines * 100;
     backgroundImage += currentPct + "%";
-    if (i != languages.length - 1)
+    if (language != lastLanguage)
         backgroundImage += ", ";
 }
 backgroundImage += ")";

@@ -65,7 +65,7 @@ import { readCookie } from "/cookie-reader.js";
 let cookie = readCookie("biomegen-graphs");
 const numResolutions = xValues["Resolution"].length;
 
-if (cookie != "") {
+if (cookie.length != 0) {
 
     let cookieSections = cookie.split("_");
 
