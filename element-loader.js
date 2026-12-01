@@ -21,7 +21,7 @@ if (elementsCookie.length != 0) {
     // Fetching Elements, Removing Indents and Empty Lines
 
     const response = await fetch('/elements.html');
-    text = await response.text().replaceAll("    ", "");
+    text = (await response.text()).replaceAll("    ", "");
     while (text.includes("\n\n"))
         text = text.replaceAll("\n\n", "\n");
 
@@ -66,7 +66,11 @@ for (const elementId of elements)
 
 let websiteVersion = readCookie("website-version");
 if (websiteVersion.length === 0) {
-    document.cookie = `website-version=${websiteVersion} path=/;` // finish this
+    const response = await fetch("/README.md");
+    const readme = (await response.text());
+    const startIndex = readme.indexOf("### Version ") + 12;
+    websiteVersion = readme.substring(startIndex, readme.indexOf("\n", startIndex));
+    document.cookie = `website-version=${websiteVersion}; path=/;` // finish this
 }
 document.getElementById("first-header-version").textContent = "Version " + websiteVersion;
 

@@ -188,7 +188,7 @@ async function loadData() {
 
             // Finding Project Version
 
-            let response = await fetch(urlBase + "README.md");
+            const response = await fetch(urlBase + "README.md");
             const readme = (await response.text());
             const startIndex = readme.indexOf("### Version ") + 12;
             project.version = readme.substring(startIndex, readme.indexOf("\n", startIndex));
