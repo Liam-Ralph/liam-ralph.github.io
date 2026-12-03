@@ -98,7 +98,7 @@ async function loadData() {
     const pwrStatGUI = new Project(
         "PwrStat GUI", "An app for viewing CyberPower UPS info.", gpl3, "July 2025",
         ["src/main.py", "pkg/compile.sh", "pkg/install-dependencies.sh", "pkg/package.sh"],
-        ["Tkinter"]
+        ["Tkinter"], false
     );
     const website = new Project(
         "Website", "My personal website and project showcase.", rightsReserved, "August 2025",
