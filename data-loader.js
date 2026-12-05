@@ -3,14 +3,23 @@
 // Language
 
 class Language {
-    constructor(name, ext, color, shortComment = "//", longComment = ["/*", "*/"]) {
+    constructor(name, exts, color, shortComment = "//", longComment = ["/*", "*/"]) {
         this.name = name;
-        this.ext = ext;
+        this.exts = exts;
         this.color = color;
         this.shortComment = shortComment;
         this.longComment = longComment;
         this.projects = [];
         this.lines = 0;
+    }
+}
+
+// License Type
+
+class LicenseType {
+    constructor(name, color) {
+        this.name = name;
+        this.color = color;
     }
 }
 
@@ -21,11 +30,6 @@ class License {
         this.name = name;
         this.shortName = shortName;
         this.type = type;
-        /*
-        1 - Free and Open Source Software
-        2 - Public, Rights Reserved
-        3 - Proprietary
-        */
         this.color = color;
         this.projects = 0;
     }
@@ -34,7 +38,7 @@ class License {
 // Project
 
 class Project {
-    constructor(name, tagline, license, releaseDate, filePaths) {
+    constructor(name, tagline, license, releaseDate, filePaths, tags, logoExt = ".svg") {
         this.name = name;
         this.pathName = name.toLowerCase().replaceAll(" ", "-").replaceAll("--", "-");
         this.tagline = tagline;
@@ -46,6 +50,8 @@ class Project {
         this.languages = [];
         this.linesList = [];
         this.lines = 0;
+        this.tags = tags;
+        this.logoExt = logoExt;
     }
 }
 
@@ -56,43 +62,54 @@ async function loadData() {
 
     // Languages
 
-    let python = new Language("Python", ["py"], "#0000AA", "#", ["\"\"\"", "\"\"\""]);
-    // let java = new Language("Java", ["java"], "#AA0000");
-    let html = new Language("HTML", ["html"], "#DD4000", "", ["<!--", "-->"]);
-    let css = new Language("CSS", ["css"], "#600090", "");
-    let javaScript = new Language("JavaScript", ["js"], "#DDAA00");
-    let c = new Language("C", ["c", "h"], "#5050a0");
-    let cpp = new Language("C++", ["cpp", "hpp"], "#202040");
-    // let cSharp = new Language("C#", ["cs"], "#080820");
-    let shell = new Language("Shell", ["sh", "bash"], "#808080", "#", []);
-    let languages = [python, html, css, javaScript, c, cpp, shell];
+    const python = new Language("Python", ["py"], "#0000AA", "#", ["\"\"\"", "\"\"\""]);
+    // const java = new Language("Java", ["java"], "#AA0000");
+    const html = new Language("HTML", ["html"], "#DD4000", "", ["<!--", "-->"]);
+    const css = new Language("CSS", ["css"], "#600090", "");
+    const javaScript = new Language("JavaScript", ["js"], "#DDAA00");
+    const c = new Language("C", ["c", "h"], "#5050a0");
+    const cpp = new Language("C++", ["cpp", "hpp"], "#202040");
+    // const cSharp = new Language("C#", ["cs"], "#080820");
+    const shell = new Language("Shell", ["sh", "bash"], "#808080", "#", []);
+    const languages = [python, html, css, javaScript, c, cpp, shell];
+
+    // License Types
+
+    const foss = new LicenseType("Free and Open Source Software", "#00FF00");
+    const publicRightsReserved = new LicenseType("Public, Rights Reserved", "#FF8000");
+    // const proprietary = new LicenseType("Proprietary", "#FF0000");
 
     // Licenses
 
-    let mit = new License("MIT License", "MIT", 0, "#00AA00");
-    let gpl3 = new License("GNU General Public License v3.0", "GPLv3", 0, "#008000");
-    let rightsReserved = new License("All Rights Reserved", "Rights Reserved", 1, "#DD8000");
-    // let proprietary = new License("Proprietary", "Proprietary", 2, "#800000");
-    let licenses = [mit, gpl3, rightsReserved];
+    const mit = new License("MIT License", "MIT", foss, "#00AA00");
+    const gpl3 = new License("GNU General Public License v3.0", "GPLv3", foss, "#008000");
+    const rightsReserved = new License(
+        "All Rights Reserved", "Rights Reserved", publicRightsReserved, "#DD8000"
+    );
+    // const proprietary = new License("Proprietary", "Proprietary", proprietary, "#800000");
+    const licenses = [mit, gpl3, rightsReserved];
 
     // Projects
 
-    let biomeGen = new Project(
+    const biomeGen = new Project(
         "BiomeGen", "A map generation and visualization tool.", gpl3, "July 2025",
-        ["src/main.c", "src/autorun.c"]
+        ["src/main.c", "src/autorun.c"], ["UNIX", "libpng"], ".png"
     );
-    let pwrStatGUI = new Project(
+    const pwrStatGUI = new Project(
         "PwrStat GUI", "An app for viewing CyberPower UPS info.", gpl3, "July 2025",
-        ["src/main.py", "pkg/compile.sh", "pkg/install-dependencies.sh", "pkg/package.sh"]
+        ["src/main.py", "pkg/compile.sh", "pkg/install-dependencies.sh", "pkg/package.sh"],
+        ["Tkinter"]
     );
-    let website = new Project(
+    const website = new Project(
         "Website", "My personal website and project showcase.", rightsReserved, "August 2025",
         [
             "index.html", "styles.css", "elements.html",
-            "data-loader.js", "element-loader.js", "cookie-reader.js",
+            "data-loader.js", "element-loader.js", "cookie-reader.js", "format-time.js",
             "about-me/index.html", "about-me/styles.css", "about-me/script.js",
             "projects/index.html", "projects/styles.css", "projects/script.js",
             "projects/archived/index.html", "projects/archived/styles.css",
+            "projects/archived/curl-command/index.html",
+            "projects/archived/wget-command/index.html",
             "projects/biomegen/index.html", "projects/biomegen/styles.css",
             "projects/biomegen/script.js",
             "projects/pwrstat-gui/index.html", "projects/pwrstat-gui/script.js",
@@ -101,13 +118,16 @@ async function loadData() {
             "projects/git-loc-history/index.html", "projects/git-loc-history/script.js",
             "projects/vm-manager/index.html",
             "statistics/index.html", "statistics/styles.css", "statistics/script.js"
-        ]
+        ],
+        ["GitHub Pages"]
     );
-    let blackLite = new Project(
-        "BlackLite", "A simple, dark theme for Visual Studio Code.", mit, "October 2025", []
+    const blackLite = new Project(
+        "BlackLite", "A simple, dark theme for Visual Studio Code.", mit, "October 2025", [],
+        ["Visual Studio Code"]
     );
-    let gitLoCHistory = new Project(
-        "Git LoC History", "An application to view a repo's lines of code per commit.",
+    const gitLoCHistory = new Project(
+        "Git LoC History",
+        "An application to view a repo's lines of code per commit.",
         mit, "August 2026",
         [
             "src/git-loc-history.cpp", "src/git-loc-history-cli.cpp",
@@ -117,158 +137,125 @@ async function loadData() {
             "src/worker.cpp", "src/worker.hpp",
             "src/infowindow.cpp", "src/infowindow.hpp",
             "pkg/build.sh", "pkg/package.sh"
-        ]
+        ],
+        ["CMake", "Qt", "Linux", "libgit2"]
     )
     let vmManager = new Project(
         "VM Manager", "An application for managing copies of virtual machines.",
         mit, "December 2026",
         ["src/vm-manager.py", "src/get-machines.py", "src/get-vm-files.py", "pkg/package.sh"]
     )
-    let projects = [biomeGen, pwrStatGUI, website, blackLite, gitLoCHistory, vmManager];
+    const projects = [biomeGen, pwrStatGUI, website, blackLite, gitLoCHistory];
 
     // Attempting to Read Cookies
 
-    let cookie = readCookie("projects");
+    const cookie = readCookie("projects");
 
-    if (cookie != "") {
+    if (cookie.length != 0) {
 
         let cookieSections = cookie.split("_");
         let i = 0;
 
-        for (let ii in projects) {
-
-            let project = projects[ii];
+        for (const project of projects) {
 
             project.version = cookieSections[i++];
             
-            if (cookieSections[i] == "") {
+            if (cookieSections[i] == "") { // No code
                 i += 2;
                 continue;
             }
             let projectLangExts = cookieSections[i++].split("-");
             let projectLangLines = cookieSections[i++].split("-");
 
-            for (let iii in projectLangExts) {
-
-                let langExt = projectLangExts[iii];
-                let langLines = parseInt(projectLangLines[iii]);
-                let lang;
-
-                for (let iv in languages) {
-                    if (languages[iv].ext[0] == langExt) {
-                        lang = languages[iv];
-                        break;
-                    }
-                }
-
+            for (let i = 0; i < projectLangExts.length; i++) {
+                const langLines = parseInt(projectLangLines[i]);
+                const lang = languages.find((a) => a.exts[0] === projectLangExts[i]);
                 project.languages.push(lang);
                 project.linesList.push(langLines);
                 project.lines += langLines;
                 lang.projects.push(project);
                 lang.lines += langLines;
-
             }
 
         }
 
     } else {
 
+        let newCookie = "";
+
         // Getting Data on Projects
 
-        for (let i in projects) {
+        const lastProject = projects[projects.length - 1];
 
-            let project = projects[i]
+        for (const project of projects) {
 
-            // Project URL Path Name
+            // Project URL Path Base
 
-            let urlName;
-            if (project.name == "Website")
-                urlName = "/";
-            else
-                urlName = "https://raw.githubusercontent.com/Liam-Ralph/" + project.pathName +
-                    "/refs/heads/main/";
+            const urlBase = (project === website) ? "/" :
+                `https://raw.githubusercontent.com/Liam-Ralph/${project.pathName}/refs/heads/main/`;
 
             // Finding Project Version
 
-            let response = await fetch(urlName + "README.md");
-            const readmeLines = (await response.text()).split("\n");
-            for (let iii in readmeLines) {
-                if (readmeLines[iii].startsWith("### Version ")) {
-                    project.version = readmeLines[iii].replace("### Version ", "");
-                    break;
-                }
-            }
+            const response = await fetch(urlBase + "README.md");
+            const readme = (await response.text());
+            const startIndex = readme.indexOf("### Version ") + 12;
+            project.version = readme.substring(startIndex, readme.indexOf("\n", startIndex));
 
             // Fetch File Contents
 
             let urls = [];
             for (let ii in project.filePaths)
-                urls.push(urlName + project.filePaths[ii]);
+                urls.push(urlBase + project.filePaths[ii]);
             const promises = urls.map(file => fetch(file).then(r => r.text()));
             const fileTexts = await Promise.all(promises);
 
             // Counting Project Lines of Code
 
-            for (let ii in project.filePaths) {
+            for (let i = 0; i < project.filePaths.length; i++) {
 
                 // Remove Empty Lines and Indentation
 
-                let fileText = fileTexts[ii].replaceAll("    ", "").replaceAll("\n\n", "\n");
+                let fileText = fileTexts[i].replaceAll("    ", "")
+                while (fileText.includes("\n\n"))
+                    fileText = fileText.replaceAll("\n\n", "\n");
 
                 // Detect Language
 
-                let fileLanguage;
-                for (let iii in languages) {
-                    if (languages[iii].ext.includes(project.filePaths[ii].split(".")[1])) {
-                        fileLanguage = languages[iii];
-                        break;
-                    }
-                }
+                const filePathSplit = project.filePaths[i].split(".");
+                const fileExt = filePathSplit[filePathSplit.length - 1];
+                const fileLanguage = languages.find((a) => a.exts.includes(fileExt));
 
                 // Remove Single-Line Comments
 
                 if (fileLanguage.shortComment != "") {
-
-                    let fileLinesList = fileText.split("\n");
-
-                    for (let iii = 0; iii < fileLinesList.length; iii++) {
-                        let line = fileLinesList[iii].trim();
-                        if (line.startsWith(fileLanguage.shortComment) || line == "") {
-                            fileLinesList.splice(iii, 1);
-                            iii--;
-                        }
-                    }
-
-                    fileText = fileLinesList.join("\n");
-
+                    const fileLinesList = fileText.split("\n");
+                    fileText = "";
+                    for (const line of fileLinesList)
+                        if (!line.startsWith(fileLanguage.shortComment) && line.length != 0)
+                            fileText += line + "\n";
                 }
 
                 // Remove Multi-Line Comments
 
                 if (fileLanguage.longComment.length == 2) {
-
-                    let result = fileText;
-
+                    const fileTextCopy = fileText;
+                    fileText = "";
+                    let startIndex = 0;
+                    let endIndex = 0;
                     while (true) {
-
-                        const startIndex = result.indexOf(fileLanguage.longComment[0]);
-                        if (startIndex == -1)
-                            break;
-
-                        const searchStart = startIndex + fileLanguage.longComment[0].length;
-                        const endIndex = result.indexOf(fileLanguage.longComment[1], searchStart);
-                        if (endIndex == -1) {
-                            result = result.substring(0, startIndex);
+                        startIndex = fileTextCopy.indexOf(fileLanguage.longComment[0], endIndex);
+                        if (startIndex === -1) {
+                            fileText += fileTextCopy.substring(endIndex);
                             break;
                         }
-
-                        result = result.substring(0, startIndex) +
-                            result.substring(endIndex + fileLanguage.longComment[1].length);
-
+                        fileText += fileTextCopy.substring(endIndex, startIndex);
+                        endIndex = fileTextCopy.indexOf(
+                            fileLanguage.longComment[1],
+                            startIndex + fileLanguage.longComment[0].length
+                        );
+                        if (endIndex === -1) break;
+                        endIndex += fileLanguage.longComment[1].length;
                     }
-
-                    fileText = result;
-
                 }
 
                 // Finish Cleaning File, Calculate Lines
@@ -290,71 +277,52 @@ async function loadData() {
                     fileLanguage.projects.push(project);
                 if (!project.languages.includes(fileLanguage)) {
                     project.languages.push(fileLanguage);
-                    project.linesList.push(0);
+                    project.linesList.push(fileLines);
+                } else {
+                    project.linesList[project.languages.indexOf(fileLanguage)] += fileLines;
                 }
 
-                project.linesList[project.languages.indexOf(fileLanguage)] += fileLines;
 
             }
 
             // Sort Project Languages
 
-            let numLangs = project.languages.length
-
-            for (let ii = 0; ii < numLangs - 1; ii++) {
-
-                let swapped = false;
-
-                for (let iii = 0; iii < numLangs - ii - 1; iii++) {
-
-                    if (project.linesList[iii] < project.linesList[iii + 1]) {
-
-                        let temp = project.languages[iii];
-                        project.languages[iii] = project.languages[iii + 1];
-                        project.languages[iii + 1] = temp;
-
-                        temp = project.linesList[iii];
-                        project.linesList[iii] = project.linesList[iii + 1];
-                        project.linesList[iii + 1] = temp;
-
-                        swapped = true;
-
-                    }
-
-                }
-
-                if (!swapped)
-                    break;
-
-            }
+            const order = project.languages.map((_, i) => i).sort(
+                (a, b) => project.linesList[b] - project.linesList[a]
+            );
+            project.languages = order.map(i => project.languages[i]);
+            project.linesList = order.map(i => project.linesList[i]);
 
             // Add Project Info to Cookie
 
-            cookie += project.version.trim() + "_";
+            let numLangs = project.languages.length
 
-            for (let ii = 0; ii < numLangs; ii++) {
-                cookie += project.languages[ii].ext[0];
-                if (ii != numLangs - 1)
-                    cookie += "-";
-            }
-            cookie += "_";
+            newCookie += project.version.trim() + "_";
 
-            for (let ii = 0; ii < numLangs; ii++) {
-                cookie += project.linesList[ii].toString();
-                if (ii != numLangs - 1)
-                    cookie += "-";
+            const lastLanguage = project.languages[project.languages.length - 1];
+            for (const language of project.languages) {
+                newCookie += language.exts[0];
+                if (language != lastLanguage)
+                    newCookie += "-";
             }
-            if (i != projects.length - 1) {
-                cookie += "_";
+            newCookie += "_";
+
+            for (let i = 0; i < numLangs; i++) {
+                newCookie += project.linesList[i].toString();
+                if (i != numLangs - 1)
+                    // Can't use lastX becuase it's an integer; there could be matches
+                    newCookie += "-";
             }
+            if (project != lastProject)
+                newCookie += "_";
 
         }
 
-        document.cookie = `projects=${cookie}; path=/;`;
+        document.cookie = `projects=${newCookie}; path=/;`;
 
     }
 
-    return [languages, projects, licenses];
+    return [languages, projects, licenses, gitLoCHistory.version, pwrStatGUI.version];
 
 }
 
@@ -363,8 +331,9 @@ async function loadData() {
 
 const startTime = new Date();
 
-// Import Cookie Reader
+// Imports
 
+import { formatTime } from "/format-time.js";
 import { readCookie } from "/cookie-reader.js";
 
 // Load Data
@@ -373,14 +342,14 @@ const responses = await loadData();
 const languages = responses[0];
 const projects = responses[1];
 const licenses = responses[2];
+// Specific project versions used
+const gitLoCHistoryVersion = responses[3];
+const pwrStatGUIVersion = responses[4];
 
 // Export Data
 
-export { languages, projects, licenses };
+export { languages, projects, licenses, gitLoCHistoryVersion, pwrStatGUIVersion };
 
 // Log Script Time
 
-console.log(
-    (new Date() - startTime).toString().padStart(5) + "ms " + // script time
-    ("/data-loader.js") // script path
-);
+console.log(formatTime(startTime, new Date()) + "/data-loader.js");

@@ -1,13 +1,19 @@
 # My Website
 ### Released August 2025
-### Version 1.2.1
+### Version 1.3.1
 ### Updated December 2026
 
-<br/>
+<br>
 
 ## Description
-This is my personal website to showcase my projects, past, present, and future,
-and display information, statistics, and sources relating to them. This website
-is made using HTML, CSS, and JavaScript. It includes three main pages: "About Me",
-with information about me, "Projects", with project information and links, and
-"Statistics", with statistics relating to my projects.
+
+This is my personal website to showcase my projects. It includes three main
+pages: "About Me", "Projects", and "Statistics".
+
+## Note
+
+You may notice earlier commits have references to various downloads related to
+PwrStat GUI and the now defunct PwrStat GUI Developer Packages (now just part of
+PwrStat GUI), which have been removed from this project's history due to their
+large size, but can be found under PwrStat GUI's
+[Releases](https://github.com/Liam-Ralph/pwrstat-gui/releases) page.

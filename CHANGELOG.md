@@ -1,8 +1,20 @@
-## Version 1.2.17 (December 2026)
+## Version 1.3.1 (December 2026)
 
  - Added VM Manager.
  - Added hiding of pinned projects section when empty.
- 
+
+## Version 1.3.0 (December 2026)
+
+ - Added hiding of pinned projects section when empty.
+ - Removed Resolution vs Time and Pixels vs Time graphs from BiomeGen page.
+ - Added other project tags.
+ - Rewrote page descriptions.
+ - Improved code.
+ - Removed downloads.
+ - Removed copies of p5.js projects (setup GitHub Pages in related repo instead).
+ - Removed large downloads from history.
+ - Replaced most logos with SVGs.
+
 ## Version 1.2.16 (November 2026)
 
  - Updated for BiomeGen v4.0.0.

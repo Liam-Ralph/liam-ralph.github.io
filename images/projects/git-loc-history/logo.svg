@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+<rect x="0" y="0" width="800" height="450" fill="black"/>
+<svg x="40" y="50" width="350" height="350" viewBox="0 0 78 78">
+    <defs>
+    <mask id="top">
+    <polygon points="0,0 0,37 39,75 78,30 78,0" fill="white"/>
+    <rect x="0" y="25" width="50" height="5" fill="black" transform="rotate(45 39 39)"/>
+    <rect x="37" y="25" width="5" height="30" fill="black"/>
+    <circle cx="39.5" cy="23.25" r="6" fill="black"/>
+    <circle cx="55.5" cy="39.5" r="6" fill="black"/>
+    </mask>
+    <mask id="blue"><polygon points="0,37 25,50 39.5,45 60,43 78,30 78,40 39,75 0,38" fill="white"/></mask>
+    <mask id="green"><polygon points="78,40 60,55 39.5,53 25,55 0,38 0,50 25,62 39,75 60,57 78,55" fill="white"/></mask>
+    <mask id="red"><polygon points="0,50 25,62 39.5,63 60,57 78,55 78,78 0,78" fill="white"/></mask>
+    </defs>
+    <g mask="url(#top)"><rect x="10" y="10" width="58" height="58" transform="rotate(45 39 39)" fill="#f03c2e" rx="5" ry="5"/></g>
+    <g mask="url(#blue)"><rect x="10" y="10" width="58" height="58" transform="rotate(45 39 39)" fill="#77b3fe" rx="5" ry="5"/></g>
+    <g mask="url(#green)"><rect x="10" y="10" width="58" height="58" transform="rotate(45 39 39)" fill="#00ff7f" rx="5" ry="5"/></g>
+    <g mask="url(#red)"><rect x="10" y="10" width="58" height="58" transform="rotate(45 39 39)" fill="#780422" rx="5" ry="5"/></g>
+</svg>
+<text x="590" y="135" text-anchor="middle" fill="#f03c2e" font-family="Arial" font-size="100">Git LoC<tspan x="590" dy="110">History</tspan></text>
+<text x="590" y="330" text-anchor="middle" fill="#f03c2e" font-family="Arial" font-size="50">Created by<tspan x="590" dy="55">Liam Ralph</tspan></text>
+</svg>

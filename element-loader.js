@@ -2,42 +2,54 @@
 
 const startTime = new Date();
 
-// Attempting to Read Cookie
+// Imports
 
+import { formatTime } from "/format-time.js";
 import { readCookie } from "/cookie-reader.js";
+
+// Attempting to Read Cookie
 
 const elementsCookie = readCookie("elements");
 let text;
 
-if (elementsCookie != "") {
+if (elementsCookie.length != 0) {
 
     text = elementsCookie.replaceAll("?", " ").replaceAll("^", ",").replaceAll("%", ";").trim();
 
 } else {
 
-    // Fetching Elements
+    // Fetching Elements, Removing Indents and Empty Lines
 
     const response = await fetch('/elements.html');
-    text = await response.text();
+    text = (await response.text()).replaceAll("    ", "");
+    while (text.includes("\n\n"))
+        text = text.replaceAll("\n\n", "\n");
 
-    // Removing Comments, Indents, and Empty Lines
+    // Removing Comments
 
+    const textCopy = text;
+    text = "";
+    let startIndex = 0;
+    let endIndex = 0;
     while (true) {
-        const startIndex = text.indexOf("<!--")
-        if (startIndex == -1) break;
-        const endIndex = text.indexOf("-->", startIndex + 4);
-        if (endIndex == -1) break;
-        text = text.substring(0, startIndex) + text.substring(endIndex + 4);
+        startIndex = textCopy.indexOf("<!--", endIndex);
+        if (startIndex === -1) {
+            text += textCopy.substring(endIndex);
+            break;
+        }
+        text += textCopy.substring(endIndex, startIndex);
+        endIndex = textCopy.indexOf("-->", startIndex + 4);
+        if (endIndex === -1) break;
+        endIndex += 3;
     }
 
-    text = text.replaceAll("    ", "").replaceAll("\n", "");
+    while (text.includes("\n\n"))
+        text = text.replaceAll("\n", "");
 
     // Saving Cookie
 
-    document.cookie = 
-        "elements=" +
-        text.replaceAll(" ", "?").replaceAll(",", "^").replaceAll(";", "%") +
-        "; path=/;";
+    document.cookie =
+        `elements=${text.replaceAll(" ", "?").replaceAll(",", "^").replaceAll(";", "%")}; path=/;`;
 
 }
 
@@ -45,31 +57,23 @@ if (elementsCookie != "") {
 
 const parser = new DOMParser();
 const documentElements = parser.parseFromString(text, 'text/html');
-
 const elements = ['first-header', 'second-header', 'footer'];
-
-for (let i in elements) {
-    const elementId = elements[i];
+for (const elementId of elements)
     document.getElementById(elementId + '-loader').innerHTML =
         documentElements.getElementById(elementId).outerHTML;
-}
 
 // Getting Website Version Data
 
-let websiteVersion;
-const projectsCookie = readCookie("projects");
-if (projectsCookie != "") {
-    websiteVersion = projectsCookie.split("_")[6];
-} else {
-    const { projects } = await import("/data-loader.js");
-    websiteVersion = projects[2].version;
+let websiteVersion = readCookie("website-version");
+if (websiteVersion.length === 0) {
+    const response = await fetch("/README.md");
+    const readme = (await response.text());
+    const startIndex = readme.indexOf("### Version ") + 12;
+    websiteVersion = readme.substring(startIndex, readme.indexOf("\n", startIndex));
+    document.cookie = `website-version=${websiteVersion}; path=/;` // finish this
 }
 document.getElementById("first-header-version").textContent = "Version " + websiteVersion;
 
 // Log Script Time
 
-const endTime = new Date();
-console.log(
-    (endTime - startTime).toString().padStart(5) + "ms " + // script time
-    ("/element-loader.js") // script path
-);
+console.log(formatTime(startTime, new Date()) + "/element-loader.js");

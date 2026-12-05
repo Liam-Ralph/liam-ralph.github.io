@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+<rect x="0" y="0" width="800" height="450" fill="black"/>
+<rect x="0" y="60" width="800" height="20" fill="#c0c0c0"/>
+<rect x="140" y="60" width="20" height="390" fill="#c0c0c0"/>
+<svg x="160" y="80" width="370" height="370" viewBox="0 0 100 100">
+    <polygon points="0,0 0,100 80,100 50,70 30,70 30,0" fill="#404040"/>
+    <polygon points="30,0 30,20 50,40 30,40 30,60 70,100 100,100 100,90 70,60 100,60 100,50 50,0" fill="#aa0000"/>
+</svg>
+<text x="620" y="180" text-anchor="middle" fill="#aa0000" font-weight="bold" font-family="Arial" font-size="90">Website</text>
+<text x="665" y="300" text-anchor="middle" fill="#aa0000" font-family="Arial" font-size="45">Created by<tspan x="665" dy="55">Liam Ralph</tspan></text>
+</svg>
