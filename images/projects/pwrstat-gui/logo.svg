@@ -1,8 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
-    <rect x="0" y="0" width="800" height="450" fill="#000000"/>
-    <rect x="240" y="169" width="70" height="112" fill="#ffc300"/>
-    <polygon points="250,25 410,289 250,289 250,425 90,161 250,161" fill="#ffc300"/>
-    <text x="550" y="130" text-anchor="middle" fill="#7f0000" font-family="Arial Black" font-size="100">PwrStat<tspan x="550" dy="110">GUI</tspan></text>
-    <text x="260" y="329" text-anchor="start" fill="#7f0000" font-family="Arial Black" font-size="40">Created by<tspan x="260" dy="45">Liam Ralph</tspan></text>
+<rect x="0" y="0" width="800" height="450" fill="#000000"/>
+<rect x="240" y="169" width="70" height="112" fill="#ffc300"/>
+<polygon points="250,25 410,289 250,289 250,425 90,161 250,161" fill="#ffc300"/>
+<text x="550" y="130" text-anchor="middle" fill="#aa0000" font-family="Arial Black" font-size="100">PwrStat<tspan x="550" dy="110">GUI</tspan></text>
+<text x="260" y="329" text-anchor="start" fill="#aa0000" font-family="Arial Black" font-size="40">Created by<tspan x="260" dy="45">Liam Ralph</tspan></text>
 </svg>

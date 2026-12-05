@@ -5,9 +5,10 @@
  - Added other project tags.
  - Rewrote page descriptions.
  - Improved code.
- - Removed unnecessary downloads.
+ - Removed downloads.
  - Removed copies of p5.js projects (setup GitHub Pages in related repo instead).
  - Removed large downloads from history.
+ - Replaced most logos with SVGs.
 
 ## Version 1.2.16 (November 2026)
 

@@ -20,6 +20,18 @@
     background-color: var(--dark);
 }
 
+/* Command Page */
+#command-page-body {
+    /* Display */
+    background-color: black;
+}
+#command-page-text {
+    /* Text */
+    font-family: var(--sans-serif);
+    color: var(--light);
+    color: white;
+}
+
 
 /* ==========================================================================
    Classes

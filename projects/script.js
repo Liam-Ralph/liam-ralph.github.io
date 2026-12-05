@@ -22,10 +22,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
 
     let projectLogo = document.createElement("img");
     projectLogo.className = "project-logo";
-    if (project.logoPNG)
-        projectLogo.src = `/images/projects/${project.pathName}/logo.png`;
-    else
-        projectLogo.src = `/images/projects/${project.pathName}/logo.svg`;
+    projectLogo.src = `/images/projects/${project.pathName}/logo` + project.logoExt;
     projectLogo.alt = project.name + " Logo";
     if (project.name === "Git LoC History")
         projectLogo.title = "Modified from Git logo by Jason Long";

@@ -38,7 +38,7 @@ class License {
 // Project
 
 class Project {
-    constructor(name, tagline, license, releaseDate, filePaths, tags, logoPNG = true) {
+    constructor(name, tagline, license, releaseDate, filePaths, tags, logoExt = ".svg") {
         this.name = name;
         this.pathName = name.toLowerCase().replaceAll(" ", "-").replaceAll("--", "-");
         this.tagline = tagline;
@@ -51,7 +51,7 @@ class Project {
         this.linesList = [];
         this.lines = 0;
         this.tags = tags;
-        this.logoPNG = logoPNG;
+        this.logoExt = logoExt;
     }
 }
 
@@ -93,12 +93,12 @@ async function loadData() {
 
     const biomeGen = new Project(
         "BiomeGen", "A map generation and visualization tool.", gpl3, "July 2025",
-        ["src/main.c", "src/autorun.c"], ["UNIX", "libpng"]
+        ["src/main.c", "src/autorun.c"], ["UNIX", "libpng"], ".png"
     );
     const pwrStatGUI = new Project(
         "PwrStat GUI", "An app for viewing CyberPower UPS info.", gpl3, "July 2025",
         ["src/main.py", "pkg/compile.sh", "pkg/install-dependencies.sh", "pkg/package.sh"],
-        ["Tkinter"], false
+        ["Tkinter"]
     );
     const website = new Project(
         "Website", "My personal website and project showcase.", rightsReserved, "August 2025",
@@ -108,6 +108,8 @@ async function loadData() {
             "about-me/index.html", "about-me/styles.css", "about-me/script.js",
             "projects/index.html", "projects/styles.css", "projects/script.js",
             "projects/archived/index.html", "projects/archived/styles.css",
+            "projects/archived/curl-command/index.html",
+            "projects/archived/wget-command/index.html",
             "projects/biomegen/index.html", "projects/biomegen/styles.css",
             "projects/biomegen/script.js",
             "projects/pwrstat-gui/index.html", "projects/pwrstat-gui/script.js",
@@ -120,7 +122,7 @@ async function loadData() {
     );
     const blackLite = new Project(
         "BlackLite", "A simple, dark theme for Visual Studio Code.", mit, "October 2025", [],
-        ["Visual Studio Code"], false
+        ["Visual Studio Code"]
     );
     const gitLoCHistory = new Project(
         "Git LoC History",
@@ -135,7 +137,7 @@ async function loadData() {
             "src/infowindow.cpp", "src/infowindow.hpp",
             "pkg/build.sh", "pkg/package.sh"
         ],
-        ["CMake", "Qt", "Linux", "libgit2"], false
+        ["CMake", "Qt", "Linux", "libgit2"]
     )
     const projects = [biomeGen, pwrStatGUI, website, blackLite, gitLoCHistory];
 
