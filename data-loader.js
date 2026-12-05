@@ -126,7 +126,7 @@ async function loadData() {
     );
     const gitLoCHistory = new Project(
         "Git LoC History",
-        "An application to view repo's lines of code per commit.",
+        "An application to view a repo's lines of code per commit.",
         mit, "August 2026",
         [
             "src/git-loc-history.cpp", "src/git-loc-history-cli.cpp",
