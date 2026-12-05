@@ -27,6 +27,8 @@ for (let i = projects.length - 1; i >= 0; i--) {
     else
         projectLogo.src = `/images/projects/${project.pathName}/logo.svg`;
     projectLogo.alt = project.name + " Logo";
+    if (project.name === "Git LoC History")
+        projectLogo.title = "Modified from Git logo by Jason Long";
     projectBox.appendChild(projectLogo);
 
     // Project Title
