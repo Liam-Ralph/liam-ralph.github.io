@@ -10,10 +10,13 @@
 This is my personal website to showcase my projects. It includes three main
 pages: "About Me", "Projects", and "Statistics".
 
-## Note
+## Notes
 
 You may notice earlier commits have references to various downloads related to
 PwrStat GUI and the now defunct PwrStat GUI Developer Packages (now just part of
 PwrStat GUI), which have been removed from this project's history due to their
 large size, but can be found under PwrStat GUI's
 [Releases](https://github.com/Liam-Ralph/pwrstat-gui/releases) page.
+
+g++ command to compile data-loader.cpp:
+`g++ -Iliblochistory/src data-loader.cpp -Lliblochistory/build -llochistory -ljsoncpp -o data-loader`

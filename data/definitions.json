@@ -123,11 +123,19 @@
         },
         {
             "name": "Website",
+            "url name": "liam-ralph.github.io",
             "tagline": "My personal website and project showcase.",
             "license": "All Rights Reserved",
             "release date": "August 2025",
             "tags": ["GitHub Pages"],
-            "logo extension": ".svg"
+            "logo extension": ".svg",
+            "excluded_paths": [
+                "/projects/archived/30-second-racing-game",
+                "/projects/archived/battlefield-simulator",
+                "/projects/archived/pong",
+                "/projects/archived/racing-game-2",
+                "/projects/archived/the-devil-in-me"
+            ]
         },
         {
             "name": "BlackLite",
