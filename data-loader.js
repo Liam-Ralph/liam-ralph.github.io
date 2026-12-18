@@ -116,6 +116,7 @@ async function loadData() {
             "projects/website/index.html",
             "projects/blacklite/index.html",
             "projects/git-loc-history/index.html", "projects/git-loc-history/script.js",
+            "projects/liblochistory/index.html",
             "statistics/index.html", "statistics/styles.css", "statistics/script.js"
         ],
         ["GitHub Pages"]
@@ -130,16 +131,22 @@ async function loadData() {
         mit, "August 2026",
         [
             "src/git-loc-history.cpp", "src/git-loc-history-cli.cpp",
-            "src/create-loc-history.cpp", "src/create-loc-history.hpp",
             "src/definitions.cpp", "src/definitions.hpp",
             "src/mainwindow.cpp", "src/mainwindow.hpp",
             "src/worker.cpp", "src/worker.hpp",
             "src/infowindow.cpp", "src/infowindow.hpp",
             "pkg/build.sh", "pkg/package.sh"
         ],
-        ["CMake", "Qt", "Linux", "libgit2"]
+        ["CMake", "Qt", "Linux"]
     )
-    const projects = [biomeGen, pwrStatGUI, website, blackLite, gitLoCHistory];
+    const liblochistory = new Project(
+        "liblochistory",
+        "A library for calculating a repository's lines of code using libgit2.",
+        mit, "December 2026",
+        ["src/lochistory.cpp", "src/lochistory.hpp", "build-libgit2.sh"],
+        ["CMake", "libgit2"]
+    )
+    const projects = [biomeGen, pwrStatGUI, website, blackLite, gitLoCHistory, liblochistory];
 
     // Attempting to Read Cookies
 

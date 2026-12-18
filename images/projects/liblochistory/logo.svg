@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+    <rect x="0" y="0" width="800" height="450" fill="black"/>
+    <polygon points="0,250 100,205 250,265 350,225 475,190 600,190 725,145 800,75 800,175 790,440 10,440 0,305" fill="#77b3fe"/>
+    <polygon points="0,305 100,265 250,315 350,305 475,280 600,295 725,235 800,175 800,285 790,440 10,440 0,390" fill="#00ff7f"/>
+    <polygon points="0,390 100,335 250,360 350,390 475,370 600,380 725,345 800,285 800,450 0,450" fill="#780422"/>
+    <text x="400" y="160" text-anchor="middle" fill="white" font-family="Verdana" font-size="120">liblochistory</text>
+</svg>
