@@ -95,14 +95,14 @@ int main() {
     // Read JSON Data
 
     ifstream defs_file("data/definitions.json");
-    Json::Value json_value;
-    defs_file >> json_value;
+    Json::Value defs_json;
+    defs_file >> defs_json;
 
     // Create Objects
 
     // LicenseTypes
 
-    Json::Value &license_types_json = json_value["license types"];
+    Json::Value &license_types_json = defs_json["license types"];
     vector<LicenseType> license_types;
     unordered_map<string, reference_wrapper<LicenseType>> license_type_map;
     license_types.reserve(license_types_json.size());
@@ -114,7 +114,7 @@ int main() {
 
     // License
 
-    Json::Value &licenses_json = json_value["licenses"];
+    Json::Value &licenses_json = defs_json["licenses"];
     vector<License> licenses;
     unordered_map<string, reference_wrapper<License>> license_map;
     licenses.reserve(licenses_json.size());
@@ -131,7 +131,7 @@ int main() {
 
     // Projects
 
-    Json::Value &projects_json = json_value["projects"];
+    Json::Value &projects_json = defs_json["projects"];
     vector<Project> projects;
     projects.reserve(projects_json.size());
 
@@ -164,12 +164,72 @@ int main() {
 
     for (Project &project : projects) {
 
-        vector<Commit> commits = create_loc_history(
-            "https://github.com/liam-ralph/" + project.url_name, project.excluded_paths,
-            false, "", "cache", true, true, nullptr, nullptr, chrono::duration_cast<chrono::milliseconds>(
-                chrono::system_clock::now().time_since_epoch()
-            ).count()
-        );
+        filesystem::path clone_path =
+            "cache/cloned-repositories/github.com_liam-ralph_" + project.url_name;
+
+        // Check Files
+
+        bool needs_update =
+            !filesystem::exists("cache/projects/" + project.name + "/data.json") ||
+            !filesystem::exists(clone_path);
+
+        // Check Repository
+
+        if (!needs_update) {
+
+            git_libgit2_init();
+            git_repository *repo = NULL;
+            git_repository_open(&repo, clone_path.c_str()); // No error handling
+            
+            git_remote *remote = NULL;
+            git_remote_lookup(&remote, repo, "origin");
+            git_remote_fetch(remote, NULL, NULL, NULL);
+
+            git_oid local_oid, remote_oid;
+            git_reference_name_to_id(&local_oid, repo, "HEAD");
+            git_reference_name_to_id(&remote_oid, repo, "refs/remotes/origin/main");
+
+            size_t behind = 0;
+            git_graph_ahead_behind(NULL, &behind, repo, &local_oid, &remote_oid);
+
+            if (behind > 0)
+                needs_update = true;
+
+            git_libgit2_shutdown();
+
+        }
+
+        // Update Project
+
+        if (needs_update) {
+
+            // Get Commits
+
+            vector<Commit> commits = create_loc_history(
+                "https://github.com/liam-ralph/" + project.url_name, project.excluded_paths,
+                false, "", "cache", true, true, nullptr, nullptr, chrono::duration_cast<chrono::milliseconds>(
+                    chrono::system_clock::now().time_since_epoch()
+                ).count()
+            );
+
+            // Get Project Info
+
+            ifstream readme_file(clone_path / "README.md");
+            string line, release_date, version, updated_date;
+            getline(readme_file, line);
+            getline(readme_file, line);
+            release_date = line.substr(4);
+            getline(readme_file, line);
+            version = line.substr(4);
+            getline(readme_file, line);
+            updated_date = line.substr(4);
+            readme_file.close();
+
+            project.release_date = release_date;
+            project.version = version;
+            project.updated_date = updated_date;
+
+        }
 
     }
 
