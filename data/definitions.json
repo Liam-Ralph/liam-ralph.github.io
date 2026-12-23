@@ -1,69 +1,4 @@
 {
-    "languages": [
-        {
-            "name": "Python",
-            "file extensions": ["py"],
-            "color": "#0000aa",
-            "short comment": "#",
-            "long comment": ["\"\"\"", "\"\"\""]
-        },
-        {
-            "name": "Java",
-            "file extensions": ["java"],
-            "color": "#aa0000",
-            "short comment": "//",
-            "long comment": ["/*", "*/"]
-        },
-        {
-            "name": "HTML",
-            "file extensions": ["html"],
-            "color": "#dd4000",
-            "short comment": "",
-            "long comment": ["<!--", "-->"]
-        },
-        {
-            "name": "CSS",
-            "file extensions": ["css"],
-            "color": "#600090",
-            "short comment": "",
-            "long comment": ["/*", "*/"]
-        },
-        {
-            "name": "JavaScript",
-            "file extensions": ["js"],
-            "color": "#ddaa00",
-            "short comment": "//",
-            "long comment": ["/*", "*/"]
-        },
-        {
-            "name": "C",
-            "file extensions": ["c", "h"],
-            "color": "#5050a0",
-            "short comment": "//",
-            "long comment": ["/*", "*/"]
-        },
-        {
-            "name": "C++",
-            "file extensions": ["cpp", "hpp"],
-            "color": "#202040",
-            "short comment": "//",
-            "long comment": ["/*", "*/"]
-        },
-        {
-            "name": "C#",
-            "file extensions": ["cs"],
-            "color": "#080820",
-            "short comment": "//",
-            "long comment": ["/*", "*/"]
-        },
-        {
-            "name": "Shell",
-            "file extensions": ["sh", "bash"],
-            "color": "#808080",
-            "short comment": "#",
-            "long comment": []
-        }
-    ],
     "license types": [
         {
             "name": "Free and Open Source Software",
@@ -109,7 +44,6 @@
             "name": "BiomeGen",
             "tagline": "A map generation and visualization tool.",
             "license": "GNU General Public License v3.0",
-            "release date": "July 2025",
             "tags": ["UNIX", "libpng"],
             "logo extension": ".png"
         },
@@ -117,7 +51,6 @@
             "name": "PwrStat GUI",
             "tagline": "An app for viewing CyberPower UPS info.",
             "license": "GNU General Public License v3.0",
-            "release date": "July 2025",
             "tags": ["Tkinter"],
             "logo extension": ".svg"
         },
@@ -126,7 +59,6 @@
             "url name": "liam-ralph.github.io",
             "tagline": "My personal website and project showcase.",
             "license": "All Rights Reserved",
-            "release date": "August 2025",
             "tags": ["GitHub Pages"],
             "logo extension": ".svg",
             "excluded_paths": [
@@ -141,7 +73,6 @@
             "name": "BlackLite",
             "tagline": "A simple, dark theme for Visual Studio Code.",
             "license": "MIT License",
-            "release date": "October 2025",
             "tags": ["Visual Studio Code"],
             "logo extension": ".svg"
         },
@@ -149,7 +80,6 @@
             "name": "Git LoC History",
             "tagline": "An application to view a repo's lines of code per commit.",
             "license": "MIT License",
-            "release date": "August 2026",
             "tags": ["CMake", "Qt", "Linux", "libgit2"],
             "logo extension": ".svg"
         }

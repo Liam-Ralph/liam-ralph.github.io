@@ -19,4 +19,4 @@ large size, but can be found under PwrStat GUI's
 [Releases](https://github.com/Liam-Ralph/pwrstat-gui/releases) page.
 
 g++ command to compile data-loader.cpp:
-`g++ -Iliblochistory/src data-loader.cpp -Lliblochistory/build -llochistory -ljsoncpp -o data-loader`
+`g++ -Iliblochistory/src -Iliblochistory/libgit2/build/include data-loader.cpp -Lliblochistory/build -llochistory -Lliblochistory/libgit2/build -lgit2 -lz -lssl -lcrypto -ljsoncpp -o data-loader`
