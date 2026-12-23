@@ -8,6 +8,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -16,6 +18,11 @@
 #include <unordered_map>
 #include <vector>
 using namespace std;
+
+
+// Definitions
+
+#define PUSH_CHANGES false
 
 
 // Main Function
@@ -29,6 +36,8 @@ int main() {
     defs_file >> defs_json;
 
     // Projects
+
+    bool updated_any = false;
 
     for (const Json::Value &project_json : defs_json["projects"]) {
 
@@ -86,6 +95,8 @@ int main() {
         // Update Project
 
         if (needs_update) {
+
+            updated_any = true;
 
             // Get Commits
 
@@ -185,6 +196,20 @@ int main() {
 
         }
 
+    }
+
+    // Push Changes
+
+    if (PUSH_CHANGES && updated_any) {
+        char output_raw[10240];
+        FILE *pipe = popen("git status", "r");
+        fgets(output_raw, 10240, pipe);
+        string output(output_raw);
+        if (output.find("nothing to commit") != string::npos) {
+            system("git add -A");
+            system("git commit -m \"automated update\"");
+            system("git push");
+        }
     }
 
     return 0;
