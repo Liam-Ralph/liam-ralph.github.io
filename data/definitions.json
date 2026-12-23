@@ -82,6 +82,13 @@
             "license": "MIT License",
             "tags": ["CMake", "Qt", "Linux", "libgit2"],
             "logo extension": ".svg"
+        },
+        {
+            "name": "liblochistory",
+            "tagline": "A library for calculating a repository's lines of code using libgit2.",
+            "license": "MIT License",
+            "tags": ["CMake", "Qt", "Linux", "libgit2"],
+            "logo extension": ".svg"
         }
     ]
 }
