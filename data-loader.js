@@ -69,31 +69,36 @@ async function loadData() {
     // Languages
 
     const python = new Language("Python", ["py"], "#0000AA", "#", ["\"\"\"", "\"\"\""]);
-    // const java = new Language("Java", ["java"], "#AA0000");
+    const java = new Language("Java", ["java"], "#AA0000");
     const html = new Language("HTML", ["html"], "#DD4000", "", ["<!--", "-->"]);
     const css = new Language("CSS", ["css"], "#600090", "");
     const javaScript = new Language("JavaScript", ["js"], "#DDAA00");
     const c = new Language("C", ["c", "h"], "#5050a0");
     const cpp = new Language("C++", ["cpp", "hpp"], "#202040");
-    // const cSharp = new Language("C#", ["cs"], "#080820");
+    const cSharp = new Language("C#", ["cs"], "#080820");
     const shell = new Language("Shell", ["sh", "bash"], "#808080", "#", []);
-    const languages = [python, html, css, javaScript, c, cpp, shell];
+    const languages = [python, java, html, css, javaScript, c, cpp, cSharp, shell];
+
+    // Read JSON Data
+
+    const defsFile = await fetch("data/definitions.json");
+    const defsJson = await defsFile.json();
 
     // License Types
 
-    const foss = new LicenseType("Free and Open Source Software", "#00FF00");
-    const publicRightsReserved = new LicenseType("Public, Rights Reserved", "#FF8000");
-    // const proprietary = new LicenseType("Proprietary", "#FF0000");
+    const licenseTypesJson = defsJson["license types"];
+    const licenseTypes = [];
+    for (const licenseTypeJson of licenseTypesJson)
+        licenseTypes.push(new LicenseType(licenseTypeJson["name"], licenseTypeJson["color"]));
 
     // Licenses
 
-    const mit = new License("MIT License", "MIT", foss, "#00AA00");
-    const gpl3 = new License("GNU General Public License v3.0", "GPLv3", foss, "#008000");
-    const rightsReserved = new License(
-        "All Rights Reserved", "Rights Reserved", publicRightsReserved, "#DD8000"
-    );
-    // const proprietary = new License("Proprietary", "Proprietary", proprietary, "#800000");
-    const licenses = [mit, gpl3, rightsReserved];
+    const licensesJson = defsJson["licenses"];
+    const licenses = [];
+    for (const licenseJson of licensesJson)
+        licenses.push(new License(
+            licenseJson["name"], licenseJson["short name"], licenseJson["type"], licenseJson["color"]
+        ));
 
     // Projects
 
