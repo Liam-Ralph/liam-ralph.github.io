@@ -60,8 +60,6 @@ class Project {
         this.version = version;
         this.updatedDate = updatedDate;
         this.languages = languages;
-        for (const language of languages)
-            language.projects++;
         this.all_languages = all_languages;
         this.history = history;
         this.lines = lines;
@@ -73,12 +71,149 @@ class Project {
 
 // Data Loader
 
+const DATA_CACHE_VERSION = 1;
+
+function readDataCache() {
+    const cookie = readCookie("projects");
+    if (cookie.length === 0)
+        return null;
+
+    let cache;
+    try {
+        cache = JSON.parse(decodeURIComponent(cookie));
+    } catch (error) {
+        if (error instanceof SyntaxError || error instanceof URIError)
+            return null;
+        throw error;
+    }
+
+    if (
+        !Array.isArray(cache) ||
+        cache.length !== 6 ||
+        cache[0] !== DATA_CACHE_VERSION ||
+        !Array.isArray(cache[1]) ||
+        !Array.isArray(cache[2]) ||
+        !Array.isArray(cache[3]) ||
+        !Array.isArray(cache[4]) ||
+        !Array.isArray(cache[5]) ||
+        cache[4].length !== cache[5].length ||
+        cache[4].some(
+            (project, i) =>
+                !Array.isArray(project) ||
+                !Array.isArray(cache[5][i]) ||
+                project[0] !== cache[5][i][0]
+        )
+    )
+        return null;
+
+    return {
+        languagesJson: cache[1].map(
+            language => ({
+                name: language[0],
+                color: language[1],
+                projects: language[2],
+                lines: language[3]
+            })
+        ),
+        defsJson: {
+            "license types": cache[2].map(
+                licenseType => ({ name: licenseType[0], color: licenseType[1] })
+            ),
+            "licenses": cache[3].map(
+                license => ({
+                    name: license[0],
+                    "short name": license[1],
+                    type: license[2],
+                    color: license[3]
+                })
+            ),
+            "projects": cache[4].map(
+                project => ({
+                    name: project[0],
+                    tagline: project[1],
+                    license: project[2],
+                    tags: project[3],
+                    "logo extension": project[4]
+                })
+            )
+        },
+        projectDataJsons: cache[5].map(
+            project => ({
+                "release date": project[1],
+                version: project[2],
+                "updated date": project[3],
+                "all languages": project[4],
+                history: [project[5]]
+            })
+        )
+    };
+}
+
+function writeDataCache(languagesJson, defsJson, projectDataJsons) {
+    const cache = [
+        DATA_CACHE_VERSION,
+        languagesJson.map(
+            language => [language.name, language.color, language.projects, language.lines]
+        ),
+        defsJson["license types"].map(
+            licenseType => [licenseType.name, licenseType.color]
+        ),
+        defsJson["licenses"].map(
+            license => [
+                license.name, license["short name"], license.type, license.color
+            ]
+        ),
+        defsJson["projects"].map(
+            project => [
+                project.name, project.tagline, project.license,
+                project.tags, project["logo extension"]
+            ]
+        ),
+        projectDataJsons.map(
+            project => [
+                project.name,
+                project["release date"],
+                project.version,
+                project["updated date"],
+                project["all languages"],
+                project.history[0]
+            ]
+        )
+    ];
+    document.cookie = `projects=${encodeURIComponent(JSON.stringify(cache))}; path=/;`;
+}
+
 async function loadData() {
 
     // Languages
 
-    const languagesFile = await fetch("/data/languages.json");
-    const languagesJson = await languagesFile.json();
+    let languagesJson;
+    let defsJson;
+    let projectDataJsons;
+    const cachedData = readDataCache();
+    if (cachedData !== null) {
+        languagesJson = cachedData.languagesJson;
+        defsJson = cachedData.defsJson;
+        projectDataJsons = cachedData.projectDataJsons;
+    } else {
+        const languagesFile = await fetch("/data/languages.json");
+        languagesJson = await languagesFile.json();
+
+        const defsFile = await fetch("/data/definitions.json");
+        defsJson = await defsFile.json();
+
+        projectDataJsons = [];
+        for (const projectJson of defsJson["projects"]) {
+            const projectDataFile = await fetch(
+                "/data/projects/" + projectJson["name"] + "/data.json"
+            );
+            const projectDataJson = await projectDataFile.json();
+            projectDataJson.name = projectJson["name"];
+            projectDataJsons.push(projectDataJson);
+        }
+
+        writeDataCache(languagesJson, defsJson, projectDataJsons);
+    }
 
     const languages = [];
     const languageDict = {};
@@ -90,11 +225,6 @@ async function loadData() {
         languages.push(language);
         languageDict[language.name] = language;
     }
-
-    // Read JSON Data
-
-    const defsFile = await fetch("/data/definitions.json");
-    const defsJson = await defsFile.json();
 
     // License Types
 
@@ -115,11 +245,11 @@ async function loadData() {
 
     const projectVersions = {};
     const projects = [];
-    for (const projectJson of defsJson["projects"]) {
+    for (let i = 0; i < defsJson["projects"].length; i++) {
 
+        const projectJson = defsJson["projects"][i];
         const name = projectJson["name"];
-        const projectDataFile = await fetch("/data/projects/" + name + "/data.json");
-        const projectDataJson = await projectDataFile.json();
+        const projectDataJson = projectDataJsons[i];
 
         const historyJson = projectDataJson["history"];
         const history = [];
@@ -182,6 +312,7 @@ const startTime = new Date();
 // Imports
 
 import { formatTime } from "/format-time.js";
+import { readCookie } from "/cookie-reader.js";
 
 // Load Data
 
