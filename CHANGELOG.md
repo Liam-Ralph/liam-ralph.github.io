@@ -1,7 +1,6 @@
 ## Version 2.0.0 (December 2026)
 
- - Added new method for project info updates.
- - Added project lines of code history graphs.
+ - Updated method for project info updates.
 
 ## Version 1.3.1 (December 2026)
 
