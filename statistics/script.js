@@ -58,13 +58,14 @@ for (const project of projectsByLines) {
         bar.style.backgroundColor = project.languages[ii].color;
 
         if (window.innerWidth >= 1500) {
-            let textContent = `\n  ${languageLines} LoC ` +
-                `(${Math.round(languageLines / project.lines * 100)}%)`; // Second Line
+            let textContent = `\n  ${languageLines} LoC `; // Second Line
             if (firstBar)
                 textContent = `  ${project.name}: ${project.lines} Lines of Code ` +
                     `(${Math.round(project.lines / totLines * 100)}%)` + // First line
                     textContent
             bar.textContent = textContent;
+            if (project === projectsByLines[0])
+                bar.style.direction = "rtl";
         } else {
             if (firstBar)
                 bar.textContent = "\n  " + project.name + ": " + project.lines + " LoC";

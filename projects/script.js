@@ -86,6 +86,13 @@ for (let i = projects.length - 1; i >= 0; i--) {
     projectVersion.textContent = "Version " + project.version;
     projectBox.appendChild(projectVersion);
 
+    // Project Updated Date
+
+    let projectUpdated = document.createElement("p");
+    projectUpdated.className = "project-text";
+    projectUpdated.textContent = project.updatedDate;
+    projectBox.appendChild(projectUpdated);
+
     // Project Lines of Code
 
     let projectLoc = document.createElement("p");

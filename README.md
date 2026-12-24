@@ -20,3 +20,4 @@ large size, but can be found under PwrStat GUI's
 
 g++ command to compile data-loader.cpp:
 `g++ -Iliblochistory/src -Iliblochistory/libgit2/build/include data-loader.cpp -Lliblochistory/build -llochistory -Lliblochistory/libgit2/build -lgit2 -lz -lssl -lcrypto -ljsoncpp -o data-loader`
+To clear old data: `rm -rf cache data/{projects,languages.json}`
