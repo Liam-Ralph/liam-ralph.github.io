@@ -1,15 +1,15 @@
 [
 	{
 		"color" : "#808080",
-		"lines" : 335,
+		"lines" : 336,
 		"name" : "Shell",
-		"projects" : 3
+		"projects" : 4
 	},
 	{
 		"color" : "#202040",
-		"lines" : 1984,
+		"lines" : 2176,
 		"name" : "C++",
-		"projects" : 2
+		"projects" : 3
 	},
 	{
 		"color" : "#5050A0",
@@ -19,7 +19,7 @@
 	},
 	{
 		"color" : "#DDAA00",
-		"lines" : 904,
+		"lines" : 923,
 		"name" : "JavaScript",
 		"projects" : 1
 	},

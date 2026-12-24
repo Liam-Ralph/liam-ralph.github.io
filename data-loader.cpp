@@ -24,7 +24,7 @@ using namespace std;
 
 // Definitions
 
-#define PUSH_CHANGES false
+#define PUSH_CHANGES true
 
 
 // Classes
