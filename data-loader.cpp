@@ -49,6 +49,11 @@ int main() {
             url_name = name;
             transform(url_name.begin(), url_name.end(), url_name.begin(), ::tolower);
             replace(url_name.begin(), url_name.end(), ' ', '-');
+            size_t pos = 0;
+            while ((pos = url_name.find("--", pos)) != string::npos) {
+                url_name.replace(pos, 2, "-");
+                pos += 2;
+            }
         }
 
         vector<filesystem::path> excluded_paths;

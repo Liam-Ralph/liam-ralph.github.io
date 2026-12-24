@@ -3,13 +3,10 @@
 // Language
 
 class Language {
-    constructor(name, exts, color, shortComment = "//", longComment = ["/*", "*/"]) {
+    constructor(name, color) {
         this.name = name;
-        this.exts = exts;
         this.color = color;
-        this.shortComment = shortComment;
-        this.longComment = longComment;
-        this.projects = [];
+        this.projects = 0;
         this.lines = 0;
     }
 }
@@ -38,20 +35,27 @@ class License {
 // Project
 
 class Project {
-    constructor(name, tagline, license, releaseDate, filePaths, tags, logoExt = ".svg") {
+    constructor(
+        name, tagline, license, tags, logoExt, releaseDate, version, updatedDate, languages, history
+    ) {
+
         this.name = name;
-        this.pathName = name.toLowerCase().replaceAll(" ", "-").replaceAll("--", "-");
         this.tagline = tagline;
         this.license = license;
-        this.license.projects += 1;
-        this.releaseDate = releaseDate;
-        this.filePaths = filePaths;
-        this.version = "1.0.0";
-        this.languages = [];
-        this.linesList = [];
-        this.lines = 0;
+        this.license.projects++;
         this.tags = tags;
         this.logoExt = logoExt;
+
+        this.releaseDate = releaseDate;
+        this.version = version;
+        this.updatedDate = updatedDate;
+        this.languages = languages;
+        for (const language of languages)
+            language.projects++;
+        this.history = history;
+
+        // this.lines, this.linesMap
+
     }
 }
 
