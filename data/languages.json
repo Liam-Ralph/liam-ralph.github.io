@@ -1,9 +1,9 @@
 [
 	{
 		"color" : "#808080",
-		"lines" : 336,
+		"lines" : 335,
 		"name" : "Shell",
-		"projects" : 4
+		"projects" : 3
 	},
 	{
 		"color" : "#202040",
@@ -19,13 +19,13 @@
 	},
 	{
 		"color" : "#DDAA00",
-		"lines" : 923,
+		"lines" : 928,
 		"name" : "JavaScript",
 		"projects" : 1
 	},
 	{
 		"color" : "#600090",
-		"lines" : 468,
+		"lines" : 467,
 		"name" : "CSS",
 		"projects" : 1
 	},
