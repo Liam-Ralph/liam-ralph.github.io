@@ -27,9 +27,37 @@ using namespace std;
 #define PUSH_CHANGES false
 
 
+// Classes
+
+// LanguageData
+
+class LanguageData {
+
+    public:
+
+        // Variables
+
+        size_t projects = 0;
+        size_t lines = 0;
+
+};
+
+
 // Main Function
 
 int main() {
+
+    // Create Language Data Map
+
+    unordered_map<const Language *, LanguageData> language_data;
+    for (const Language &language : languages)
+        language_data.emplace(&language, LanguageData());
+
+    // Create Language Map
+
+    unordered_map<string, const Language *> language_map;
+    for (const Language &language : languages)
+        language_map.emplace(language.name, &language);
 
     // Read JSON Data
 
@@ -66,8 +94,10 @@ int main() {
 
         // Check Files
 
+        filesystem::path project_dir = "data/projects/" + name;
+
         bool needs_update =
-            !filesystem::exists("data/projects/" + name + "/data.json") ||
+            !filesystem::exists(project_dir / "data.json") ||
             !filesystem::exists(clone_path);
 
         // Check Repository
@@ -115,6 +145,15 @@ int main() {
             vector<Commit> commits = result.commits;
             vector<reference_wrapper<const Language>> project_languages = result.project_languages;
 
+            // Update Language Data
+
+            Commit last_commit = commits.front();
+            for (const pair<Language, size_t> &entry : last_commit.language_map) {
+                const Language *language = &entry.first;
+                language_data[language].projects++;
+                language_data[language].lines += entry.second;
+            }
+
             // Get Project Info
 
             git_libgit2_init();
@@ -157,8 +196,6 @@ int main() {
             // Write Project Info
 
             // Check Directory
-
-            filesystem::path project_dir = "data/projects/" + name;
             if (!filesystem::exists(project_dir))
                 filesystem::create_directories(project_dir);
 
@@ -200,9 +237,43 @@ int main() {
             project_info_file << writer.write(project_json);
             project_info_file.close();
 
+        } else {
+
+            // Update Language Data
+
+            ifstream project_info_file(project_dir / "data.json");
+            Json::Value project_info_json;
+            project_info_file >> project_info_json;
+            project_info_file.close();
+
+            Json::Value most_recent_history_json = project_info_json["history"][0];
+            for (const Json::Value &entry_json : most_recent_history_json) {
+                string name = entry_json.getMemberNames()[0];
+                size_t lines = entry_json[name].asInt();
+                language_data[language_map[name]].projects++;
+                language_data[language_map[name]].lines += lines;
+            }
+
         }
 
     }
+
+    // Language Data
+
+    Json::Value language_data_json(Json::arrayValue);
+    for (const pair<const Language *, LanguageData> &entry : language_data) {
+        if (entry.second.projects == 0)
+            continue;
+        Json::Value entry_json(Json::objectValue);
+        entry_json["name"] = entry.first->name;
+        entry_json["color"] = entry.first->color;
+        entry_json["projects"] = entry.second.projects;
+        entry_json["lines"] = entry.second.lines;
+        language_data_json.append(entry_json);
+    }
+    ofstream language_data_file("data/languages.json");
+    language_data_file << language_data_json;
+    language_data_file.close();
 
     // Push Changes
 

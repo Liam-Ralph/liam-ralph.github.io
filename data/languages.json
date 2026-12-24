@@ -1,0 +1,44 @@
+[
+	{
+		"color" : "#808080",
+		"lines" : 392,
+		"name" : "Shell",
+		"projects" : 3
+	},
+	{
+		"color" : "#202040",
+		"lines" : 1984,
+		"name" : "C++",
+		"projects" : 2
+	},
+	{
+		"color" : "#5050A0",
+		"lines" : 1252,
+		"name" : "C",
+		"projects" : 1
+	},
+	{
+		"color" : "#DDAA00",
+		"lines" : 904,
+		"name" : "JavaScript",
+		"projects" : 1
+	},
+	{
+		"color" : "#600090",
+		"lines" : 468,
+		"name" : "CSS",
+		"projects" : 1
+	},
+	{
+		"color" : "#DD4000",
+		"lines" : 1095,
+		"name" : "HTML",
+		"projects" : 1
+	},
+	{
+		"color" : "#0000AA",
+		"lines" : 1282,
+		"name" : "Python",
+		"projects" : 1
+	}
+]
