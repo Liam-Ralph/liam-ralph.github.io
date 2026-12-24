@@ -31,7 +31,7 @@ for (const lang of languages) {
 
 const languagesByLines = languages.toSorted((a, b) => b.lines - a.lines);
 const projectsByLines = projects.toSorted((a, b) => b.lines - a.lines);
-const languagesByProjects = languages.toSorted((a, b) => b.projects.length - a.projects.length);
+const languagesByProjects = languages.toSorted((a, b) => b.projects - a.projects);
 
 // Projects Bar Chart
 
@@ -53,12 +53,13 @@ for (const project of projectsByLines) {
         else
             bar.className = "chart-bar"
 
-        bar.style.width = (project.linesList[ii] * maxWidth) + "px";
+        const languageLines = project.linesDict[project.languages[ii].name];
+        bar.style.width = (languageLines * maxWidth) + "px";
         bar.style.backgroundColor = project.languages[ii].color;
 
         if (window.innerWidth >= 1500) {
-            let textContent = `\n  ${project.linesList[ii]} LoC ` +
-                `(${Math.round(project.linesList[ii] / project.lines * 100)}%)`; // Second Line
+            let textContent = `\n  ${languageLines} LoC ` +
+                `(${Math.round(languageLines / project.lines * 100)}%)`; // Second Line
             if (firstBar)
                 textContent = `  ${project.name}: ${project.lines} Lines of Code ` +
                     `(${Math.round(project.lines / totLines * 100)}%)` + // First line
@@ -108,8 +109,8 @@ for (const license of licenses) {
         lastType = license.type;
         let typeLegend = document.createElement("p");
         typeLegend.className = "legend-category";
-        typeLegend.style.color = license.type.color;
-        typeLegend.textContent = license.type.name;
+        typeLegend.style.color = license.color;
+        typeLegend.textContent = license.type;
         legendElements.push(typeLegend);
     }
 
@@ -161,7 +162,8 @@ for (let i = projects.length - 1; i >= 0; i--) {
         for (let ii = 0; ii < project.languages.length; ii++) {
 
             const language = project.languages[ii];
-            const langPct = project.linesList[ii] / project.lines * 100;
+            const languageLines = project.linesDict[language.name];
+            const langPct = languageLines / project.lines * 100;
 
             // Chart
 
@@ -177,7 +179,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
             languageLegend.className = "stats-legend";
             languageLegend.style.backgroundColor = language.color;
             languageLegend.textContent = `${language.name}: ` +
-                `${project.linesList[ii]} LoC (${Math.round(langPct)}%)`;
+                `${languageLines} LoC (${Math.round(langPct)}%)`;
             legendElements.push(languageLegend);
 
         }
@@ -234,10 +236,10 @@ pieChartBox.appendChild(pieChart);
 // Languages Bar Chart 2
 
 barChart = document.getElementById("languages-bar-chart-2");
-maxWidth = (barChart.offsetWidth - 60) / languagesByProjects[0].projects.length;
+maxWidth = (barChart.offsetWidth - 60) / languagesByProjects[0].projects;
 
 for (const language of languagesByProjects) {
-    const projectsLength = language.projects.length;
+    const projectsLength = language.projects;
     let bar = document.createElement("div");
     bar.className = "chart-bar";
     bar.style.width = (projectsLength * maxWidth) + "px";

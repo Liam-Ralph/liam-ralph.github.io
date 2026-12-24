@@ -1,1 +1,1 @@
-rm -rf cache data/projects
+rm -rf cache data/{projects,languages.json}

@@ -5,7 +5,9 @@ const startTime = new Date();
 // Find PwrStat GUI Version
 
 import { formatTime } from "/format-time.js"
-import { pwrStatGUIVersion } from "/data-loader.js";
+import { projectVersions } from "/data-loader.js";
+
+const pwrStatGUIVersion = projectVersions["PwrStat GUI"];
 
 // Load Download Links
 

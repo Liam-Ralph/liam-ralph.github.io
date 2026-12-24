@@ -12,6 +12,7 @@ const pinnedProjectNames = [];
 for (let i = projects.length - 1; i >= 0; i--) {
 
     const project = projects[i];
+    const projectPathName = project.name.toLowerCase().replaceAll(" ", "-");
 
     // Project Box
 
@@ -22,7 +23,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
 
     let projectLogo = document.createElement("img");
     projectLogo.className = "project-logo";
-    projectLogo.src = `/images/projects/${project.pathName}/logo` + project.logoExt;
+    projectLogo.src = `/images/projects/${projectPathName}/logo` + project.logoExt;
     projectLogo.alt = project.name + " Logo";
     if (project.name === "Git LoC History")
         projectLogo.title = "Modified from Git logo by Jason Long";
@@ -31,7 +32,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
     // Project Title
 
     let projectLink = document.createElement("a");
-    projectLink.href = "/projects/" + project.pathName;
+    projectLink.href = "/projects/" + projectPathName;
 
     let projectTitle = document.createElement("p");
     projectTitle.className = "project-title offwhite-hover";
@@ -75,7 +76,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
 
     let projectDate = document.createElement("p");
     projectDate.className = "project-text";
-    projectDate.textContent = "Released " + project.releaseDate;
+    projectDate.textContent = project.releaseDate;
     projectBox.appendChild(projectDate);
 
     // Project Version
@@ -95,7 +96,7 @@ for (let i = projects.length - 1; i >= 0; i--) {
     if (project.languages.length != 0) {
         for (let ii = 0; ii < project.languages.length; ii++) {
             const language = project.languages[ii];
-            const width = project.linesList[ii] / project.lines * 350;
+            const width = project.linesDict[language.name] / project.lines * 350;
             let languageBar = document.createElement("div");
             languageBar.className = "language-bar";
             languageBar.textContent = language.name.replace("JavaScript", "Java\u00ADScript");

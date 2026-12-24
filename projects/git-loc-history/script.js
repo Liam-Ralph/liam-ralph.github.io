@@ -5,7 +5,9 @@ const startTime = new Date();
 // Find PwrStat GUI Version
 
 import { formatTime } from "/format-time.js";
-import { gitLoCHistoryVersion } from "/data-loader.js";
+import { projectVersions } from "/data-loader.js";
+
+const gitLoCHistoryVersion = projectVersions["Git LoC History"];
 
 // Load Download Links
 

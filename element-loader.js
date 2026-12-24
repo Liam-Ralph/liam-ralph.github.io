@@ -6,6 +6,7 @@ const startTime = new Date();
 
 import { formatTime } from "/format-time.js";
 import { readCookie } from "/cookie-reader.js";
+import { projectVersions } from "/data-loader.js";
 
 // Attempting to Read Cookie
 
@@ -62,17 +63,8 @@ for (const elementId of elements)
     document.getElementById(elementId + '-loader').innerHTML =
         documentElements.getElementById(elementId).outerHTML;
 
-// Getting Website Version Data
-
-let websiteVersion = readCookie("website-version");
-if (websiteVersion.length === 0) {
-    const response = await fetch("/README.md");
-    const readme = (await response.text());
-    const startIndex = readme.indexOf("### Version ") + 12;
-    websiteVersion = readme.substring(startIndex, readme.indexOf("\n", startIndex));
-    document.cookie = `website-version=${websiteVersion}; path=/;` // finish this
-}
-document.getElementById("first-header-version").textContent = "Version " + websiteVersion;
+document.getElementById("first-header-version").textContent =
+    "Version " + projectVersions["Website"];
 
 // Log Script Time
 

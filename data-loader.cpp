@@ -149,7 +149,7 @@ int main() {
 
             Commit last_commit = commits.front();
             for (const pair<Language, size_t> &entry : last_commit.language_map) {
-                const Language *language = &entry.first;
+                const Language *language = language_map[entry.first.name];
                 language_data[language].projects++;
                 language_data[language].lines += entry.second;
             }
@@ -186,7 +186,7 @@ int main() {
             release_date = line.substr(4);
             replace(release_date.begin(), release_date.end(), '\r', '\0');
             getline(readme_file, line);
-            version = line.substr(4);
+            version = line.substr(12);
             replace(version.begin(), version.end(), '\r', '\0');
             getline(readme_file, line);
             updated_date = line.substr(4);
@@ -220,12 +220,15 @@ int main() {
 
             Json::Value history_json(Json::arrayValue);
             for (const Commit &commit : commits) {
-                Json::Value commit_json(Json::arrayValue);
+                Json::Value commit_json(Json::objectValue);
+                commit_json["date"] = commit.date;
+                Json::Value data_json(Json::arrayValue);
                 for (const pair<Language, size_t> &entry : commit.language_map) {
                     Json::Value entry_json(Json::objectValue);
                     entry_json[entry.first.name] = entry.second;
-                    commit_json.append(entry_json);
+                    data_json.append(entry_json);
                 }
+                commit_json["data"] = data_json;
                 history_json.append(commit_json);
             }
             project_json["history"] = history_json;
@@ -246,7 +249,7 @@ int main() {
             project_info_file >> project_info_json;
             project_info_file.close();
 
-            Json::Value most_recent_history_json = project_info_json["history"][0];
+            Json::Value most_recent_history_json = project_info_json["history"][0]["data"];
             for (const Json::Value &entry_json : most_recent_history_json) {
                 string name = entry_json.getMemberNames()[0];
                 size_t lines = entry_json[name].asInt();
