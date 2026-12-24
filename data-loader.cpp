@@ -3,8 +3,9 @@
 #include <lochistory.hpp>
 
 #include <git2.h>
-#include <json/value.h>
+#include <json/writer.h>
 #include <json/json.h>
+#include <json/value.h>
 
 #include <algorithm>
 #include <chrono>
@@ -14,6 +15,7 @@
 #include <fstream>
 #include <functional>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -50,10 +52,8 @@ int main() {
             transform(url_name.begin(), url_name.end(), url_name.begin(), ::tolower);
             replace(url_name.begin(), url_name.end(), ' ', '-');
             size_t pos = 0;
-            while ((pos = url_name.find("--", pos)) != string::npos) {
-                url_name.replace(pos, 2, "-");
-                pos += 2;
-            }
+            while ((pos = url_name.find("--", pos)) != string::npos)
+                url_name.erase(pos, 1);
         }
 
         vector<filesystem::path> excluded_paths;
@@ -174,10 +174,10 @@ int main() {
 
             // Project Languages
 
-            Json::Value languages_json(Json::arrayValue);
+            Json::Value all_languages_json(Json::arrayValue);
             for (const Language &language : project_languages)
-                languages_json.append(language.name);
-            project_json["languages"] = languages_json;
+                all_languages_json.append(language.name);
+            project_json["all languages"] = all_languages_json;
 
             // Project LoC History
 
@@ -195,8 +195,9 @@ int main() {
 
             // Write to File
 
+            Json::FastWriter writer;
             ofstream project_info_file(project_dir / "data.json");
-            project_info_file << project_json;
+            project_info_file << writer.write(project_json);
             project_info_file.close();
 
         }

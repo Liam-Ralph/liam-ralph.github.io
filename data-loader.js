@@ -36,7 +36,8 @@ class License {
 
 class Project {
     constructor(
-        name, tagline, license, tags, logoExt, releaseDate, version, updatedDate, languages, history
+        name, tagline, license, tags, logoExt,
+        releaseDate, version, updatedDate, languages, all_languages, history, lines, linesDict
     ) {
 
         this.name = name;
@@ -52,9 +53,10 @@ class Project {
         this.languages = languages;
         for (const language of languages)
             language.projects++;
+        this.all_languages = all_languages;
         this.history = history;
-
-        // this.lines, this.linesMap
+        this.lines = lines;
+        this.linesDict = linesDict;
 
     }
 }
