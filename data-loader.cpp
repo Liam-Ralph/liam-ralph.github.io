@@ -285,7 +285,7 @@ int main() {
         FILE *pipe = popen("git status", "r");
         fgets(output_raw, 10240, pipe);
         string output(output_raw);
-        if (output.find("nothing to commit") != string::npos) {
+        if (output.find("nothing to commit") == string::npos) {
             system("git add -A");
             system("git commit -m \"automated update\"");
             system("git push");
