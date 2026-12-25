@@ -45,7 +45,7 @@ for (const project of projectsByLines) {
 
     let firstBar = true;
 
-    for (let ii = 0; ii < project.languages.length; ii++) {
+    for (const language of project.languages) {
 
         let bar = document.createElement("div");
         if (firstBar)
@@ -53,9 +53,9 @@ for (const project of projectsByLines) {
         else
             bar.className = "chart-bar"
 
-        const languageLines = project.linesDict[project.languages[ii].name];
+        const languageLines = project.linesDict[language.name];
         bar.style.width = (languageLines * maxWidth) + "px";
-        bar.style.backgroundColor = project.languages[ii].color;
+        bar.style.backgroundColor = language.color;
 
         if (window.innerWidth >= 1500) {
             let textContent = `\n  ${languageLines} LoC `; // Second Line
@@ -64,8 +64,6 @@ for (const project of projectsByLines) {
                     `(${Math.round(project.lines / totLines * 100)}%)` + // First line
                     textContent
             bar.textContent = textContent;
-            if (project === projectsByLines[0])
-                bar.style.direction = "rtl";
         } else {
             if (firstBar)
                 bar.textContent = "\n  " + project.name + ": " + project.lines + " LoC";

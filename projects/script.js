@@ -106,11 +106,10 @@ for (let i = projects.length - 1; i >= 0; i--) {
             const width = project.linesDict[language.name] / project.lines * 350;
             let languageBar = document.createElement("div");
             languageBar.className = "language-bar";
-            languageBar.textContent = language.name.replace("JavaScript", "Java\u00ADScript");
+            if (language.name.length * 10 < width)
+                languageBar.textContent = language.name.replace("JavaScript", "Java\u00ADScript");
             languageBar.style.width = width.toString() + "px";
             languageBar.style.backgroundColor = language.color;
-            if (width < 75)
-                languageBar.style.direction = "rtl";
             projectBox.appendChild(languageBar);
         }
     }
