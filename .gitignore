@@ -1,6 +1,7 @@
 /cache
 /.vscode
 /liblochistory
+/PUSH_CHANGES
 
 data-loader
 a.out
