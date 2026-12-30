@@ -6,9 +6,11 @@
 #include <json/json.h>
 #include <json/value.h>
 
+#include <algorithm>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -61,9 +63,17 @@ class Project {
 
         Project(
             string name, string url_name, string tagline, License license, vector<string> tags,
-            string logo_ext, vector<filesystem::path> excluded_paths
+            string logo_ext, vector<filesystem::path> excluded_paths,
+            string release_date, string version, string updated_date,
+            size_t lines, vector<reference_wrapper<LanguageData>> languages,
+            unordered_map<reference_wrapper<LanguageData>, size_t> language_lines_map,
+            vector<reference_wrapper<LanguageData>> all_languages,
+            vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history
         ) : name(name), url_name(url_name), tagline(tagline), license(license), tags(tags),
-            logo_ext(logo_ext), excluded_paths(excluded_paths), lines(0) {}
+            logo_ext(logo_ext), excluded_paths(excluded_paths),
+            release_date(release_date), version(version), updated_date(updated_date), 
+            lines(lines), languages(languages), language_lines_map(language_lines_map),
+            all_languages(all_languages), history(history) {}
 
         // Variables
 
@@ -81,9 +91,10 @@ class Project {
 
         size_t lines;
         vector<reference_wrapper<LanguageData>> languages;
+        unordered_map<reference_wrapper<LanguageData>, size_t> language_lines_map;
 
         vector<reference_wrapper<LanguageData>> all_languages;
-        vector<pair<time_t, vector<pair<reference_wrapper<LanguageData>, size_t>>>> history;
+        vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history;
 
 };
 
@@ -129,22 +140,26 @@ int main() {
 
     // Languages
 
-    vector<LanguageData> languageDatas;
-    languageDatas.reserve(languages.size());
+    vector<LanguageData> language_datas;
+    language_datas.reserve(languages.size());
     unordered_map<string, reference_wrapper<LanguageData>> language_name_map;
     language_name_map.reserve(languages.size());
     unordered_map<reference_wrapper<const Language>, reference_wrapper<LanguageData>> language_map;
     language_map.reserve(languages.size());
 
     for (const Language &language : languages) {
-        languageDatas.push_back(LanguageData(language));
-        language_name_map.emplace(language.name, languageDatas.back());
-        language_map.emplace(language, languageDatas.back());
+        language_datas.push_back(LanguageData(language));
+        language_name_map.emplace(language.name, language_datas.back());
+        language_map.emplace(language, language_datas.back());
     }
 
     // Projects
 
+    vector<Project> projects;
+
     for (const Json::Value &project_json : defs_json["projects"]) {
+
+        // Name and Url Name
 
         const string name = project_json["name"].asString();
         string url_name;
@@ -158,23 +173,119 @@ int main() {
             while ((pos = url_name.find("--", pos)) != string::npos)
                 url_name.erase(pos, 1);
         }
+
+        // License
         
         License &license = license_map.at(project_json["license"].asString());
         license.projects++;
 
+        // Tags
+
         vector<string> tags;
         for (const Json::Value &tag_json : project_json["tags"])
             tags.push_back(tag_json.asString());
+
+        // Excluded Paths
 
         vector<filesystem::path> excluded_paths;
         if (project_json.isMember("excluded paths"))
             for (const Json::Value &excluded_path_json : project_json["excluded paths"])
                 excluded_paths.push_back(excluded_path_json.asString());
 
+        // Project Statistics
+
+        // Check Directory
+
+        const filesystem::path clone_path = "cache/cloned-repositories";
+        const filesystem::path repo_path = clone_path / url_name;
+        if (!filesystem::exists(repo_path)) {
+            if (!filesystem::exists(clone_path))
+                filesystem::create_directories(clone_path);
+            system((
+                "cd " + clone_path.string() +
+                " && git clone https://github.com/liam-ralph/" + url_name
+            ).c_str());
+        }
+
+        // Pull and Create History
+
+        system((
+            "cd " + repo_path.string() + " && git fetch origin && git reset --hard origin/main"
+        ).c_str());
         LoCHistory loc_history = create_loc_history(
-            "https://github.com/liam-ralph/" + url_name, excluded_paths, true, "main", "cache",
-            true, true, nullptr, nullptr
+            repo_path, excluded_paths, false, "", "cache",
+            true, false, nullptr, nullptr
         );
+
+        // Release Date, Version, and Updated Date
+
+        ifstream readme_file(repo_path / "README.md");
+        string line;
+        size_t pos;
+        getline(readme_file, line);
+        getline(readme_file, line);
+        string release_date = line.substr(4);
+        if ((pos = release_date.rfind('\r')) != string::npos)
+            release_date.erase(pos, 1);
+        getline(readme_file, line);
+        string version = line.substr(12);
+        if ((pos = version.rfind('\r')) != string::npos)
+            version.erase(pos, 1);
+        getline(readme_file, line);
+        string updated_date = line.substr(4);
+        if ((pos = updated_date.rfind('\r')) != string::npos)
+            updated_date.erase(pos, 1);
+        readme_file.close();
+
+        // Languages
+
+        const Commit &last_commit = loc_history.commits.front();
+        vector<reference_wrapper<LanguageData>> current_languages;
+        for (const pair<Language, size_t> &entry : last_commit.language_map) {
+            LanguageData &language_data = language_map.at(entry.first);
+            language_data.projects++;
+            language_data.lines += entry.second;
+            current_languages.push_back(language_data);
+        }
+        sort(current_languages.begin(), current_languages.end(),
+            [](
+                const reference_wrapper<LanguageData> &lhs,
+                const reference_wrapper<LanguageData> &rhs
+            ) {
+                if (lhs.get().lines == rhs.get().lines)
+                    return lhs.get().language.name < rhs.get().language.name;
+                else
+                    return lhs.get().lines > rhs.get().lines;
+            }
+        );
+
+        // Language Lines Map
+
+        // All Languages
+
+        vector<reference_wrapper<LanguageData>> all_languages;
+        for (const Language &language : loc_history.project_languages)
+            all_languages.push_back(language_map.at(language));
+
+        // History
+
+        vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history;
+        for (const Commit &commit : loc_history.commits) {
+            vector<pair<LanguageData &, size_t>> language_pairs;
+            for (const auto &[language, lines] : commit.language_map) {
+                LanguageData &language_data = language_map.at(language);
+                language_pairs.push_back(make_pair(ref(language_data), lines));
+            }
+        }
+
+        // Create Project
+
+        projects.push_back(Project(
+            name, url_name, project_json["tagline"].asString(), license, tags,
+            project_json["logo ext"].asString(), excluded_paths,
+            release_date, version, updated_date,
+            last_commit.lines, current_languages, all_languages,
+        ));
 
     }
 
