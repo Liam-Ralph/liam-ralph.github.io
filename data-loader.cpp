@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 using namespace std;
@@ -29,7 +30,7 @@ class License {
         // Variables
 
         string name;
-        string short_name;
+        string short_name; // LicenseType class isn't needed
         string type;
         string color;
         size_t projects;
@@ -42,11 +43,11 @@ class LanguageData {
 
         // Constructor
 
-        LanguageData(Language &language) : language(language), projects(0), lines(0) {}
+        LanguageData(const Language &language) : language(language), projects(0), lines(0) {}
 
         // Variables
 
-        Language &language;
+        const Language &language;
         size_t projects;
         size_t lines;
 
@@ -59,17 +60,20 @@ class Project {
         // Constructor
 
         Project(
-            string name, string tagline, License license, vector<string> tags, string logo_ext
-        ) : name(name), tagline(tagline), license(license), tags(tags), logo_ext(logo_ext),
-            lines(0) {}
+            string name, string url_name, string tagline, License license, vector<string> tags,
+            string logo_ext, vector<filesystem::path> excluded_paths
+        ) : name(name), url_name(url_name), tagline(tagline), license(license), tags(tags),
+            logo_ext(logo_ext), excluded_paths(excluded_paths), lines(0) {}
 
         // Variables
 
         string name;
+        string url_name;
         string tagline;
         License license;
         vector<string> tags;
         string logo_ext;
+        vector<filesystem::path> excluded_paths;
 
         string release_date;
         string version;
@@ -98,13 +102,73 @@ int main() {
     // Create JavaScript Text
 
     string js_text =
-        "import { LicenseType, License, Language, Project } from \"/data/classes.js\"\n";
+        "import { LicenseType, License, Language, Project } from \"/data/classes.js\"\n"
+        "const licenseTypes = [];\nconst licenses = [];\n"
+        "const languages = [];\nconst projects = [];\n";
 
-    // 
+    // License Types
+
+    for (const Json::Value &license_type_json : defs_json["license types"])
+        js_text += "licenseTypes.push(new LicenseType(\"" +
+            license_type_json["name"].asString() + "\", \"" +
+            license_type_json["color"].asString() + "\"));\n";
+
+    // Licenses
+
+    vector<License> licenses;
+    unordered_map<string, reference_wrapper<License>> license_map;
+
+    for (const Json::Value &license_json : defs_json["licenses"]) {
+        const string name = license_json["name"].asString();
+        licenses.push_back(License(
+            name, license_json["short name"].asString(),
+            license_json["type"].asString(), license_json["color"].asString()
+        ));
+        license_map.emplace(name, licenses.back());
+    }
+
+    // Languages
+
+    vector<LanguageData> languageDatas;
+    languageDatas.reserve(languages.size());
+    unordered_map<string, reference_wrapper<LanguageData>> language_name_map;
+    language_name_map.reserve(languages.size());
+    unordered_map<reference_wrapper<const Language>, reference_wrapper<LanguageData>> language_map;
+    language_map.reserve(languages.size());
+
+    for (const Language &language : languages) {
+        languageDatas.push_back(LanguageData(language));
+        language_name_map.emplace(language.name, languageDatas.back());
+        language_map.emplace(language, languageDatas.back());
+    }
+
+    // Projects
+
+    for (const Json::Value &project_json : defs_json["projects"]) {
+
+        const string name = project_json["name"].asString();
+        string url_name;
+        if (project_json.isMember("url name")) {
+            url_name = project_json["url name"].asString();
+        } else {
+            url_name = name;
+            transform(url_name.begin(), url_name.end(), url_name.begin(), ::tolower);
+            replace(url_name.begin(), url_name.end(), ' ', '-');
+            size_t pos = 0;
+            while ((pos = url_name.find("--", pos)) != string::npos)
+                url_name.erase(pos, 1);
+        }
+
+        vector<filesystem::path> excluded_paths;
+        if (project_json.isMember("excluded paths"))
+            for (const Json::Value &excluded_path_json : project_json["excluded paths"])
+                excluded_paths.push_back(excluded_path_json.asString());
+
+    }
 
     // Write JavaScript File
 
-    ofstream js_file("data/data.json");
+    ofstream js_file("data/data.js");
     js_file << js_text;
     js_file.close();
 
