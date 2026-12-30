@@ -70,7 +70,7 @@ class Project {
         string name;
         string url_name;
         string tagline;
-        License license;
+        License &license;
         vector<string> tags;
         string logo_ext;
         vector<filesystem::path> excluded_paths;
@@ -158,11 +158,23 @@ int main() {
             while ((pos = url_name.find("--", pos)) != string::npos)
                 url_name.erase(pos, 1);
         }
+        
+        License &license = license_map.at(project_json["license"].asString());
+        license.projects++;
+
+        vector<string> tags;
+        for (const Json::Value &tag_json : project_json["tags"])
+            tags.push_back(tag_json.asString());
 
         vector<filesystem::path> excluded_paths;
         if (project_json.isMember("excluded paths"))
             for (const Json::Value &excluded_path_json : project_json["excluded paths"])
                 excluded_paths.push_back(excluded_path_json.asString());
+
+        LoCHistory loc_history = create_loc_history(
+            "https://github.com/liam-ralph/" + url_name, excluded_paths, true, "main", "cache",
+            true, true, nullptr, nullptr
+        );
 
     }
 
