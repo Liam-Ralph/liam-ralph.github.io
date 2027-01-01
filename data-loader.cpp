@@ -26,8 +26,9 @@ class License {
 
         // Constructor
 
-        License(string name, string short_name, string type, string color) :
-            name(name), short_name(short_name), type(type), color(color), projects(0) {}
+        License(string name, string short_name, string type, string color, string js_name) :
+            name(name), short_name(short_name), type(type),
+            color(color), projects(0), js_name(js_name) {}
 
         // Variables
 
@@ -36,6 +37,7 @@ class License {
         string type; // LicenseType class isn't needed
         string color;
         size_t projects;
+        string js_name;
 
 };
 
@@ -45,15 +47,15 @@ class LanguageData {
 
         // Constructor
 
-        LanguageData(const Language &language, const string &js_name) :
-            language(language), js_name(js_name), projects(0), lines(0) {}
+        LanguageData(const Language &language, string js_name) :
+            language(language), projects(0), lines(0), js_name(js_name) {}
 
         // Variables
 
         const Language &language;
-        const string js_name;
         size_t projects;
         size_t lines;
+        const string js_name;
 
 };
 
@@ -70,12 +72,12 @@ class Project {
             size_t lines, vector<reference_wrapper<LanguageData>> languages,
             vector<pair<reference_wrapper<LanguageData>, size_t>> lines_list,
             vector<reference_wrapper<LanguageData>> all_languages,
-            vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history
+            vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history, string js_name
         ) : name(name), url_name(url_name), tagline(tagline), license(license), tags(tags),
             logo_ext(logo_ext), excluded_paths(excluded_paths),
             release_date(release_date), version(version), updated_date(updated_date), 
             lines(lines), languages(languages), lines_list(lines_list),
-            all_languages(all_languages), history(history) {}
+            all_languages(all_languages), history(history), js_name(js_name) {}
 
         // Variables
 
@@ -98,6 +100,8 @@ class Project {
         vector<reference_wrapper<LanguageData>> all_languages;
         vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history;
 
+        string js_name;
+
 };
 
 
@@ -115,16 +119,20 @@ int main() {
     // Create JavaScript Text
 
     string js_text =
-        "import { LicenseType, License, Language, Project } from \"/data/classes.js\"\n"
-        "const licenseTypes = [];\nconst licenses = [];\n"
-        "const languages = [];\nconst projects = [];\n";
+        "import { LicenseType, License, Language, Project } from \"/data/classes.js\"\n";
 
     // License Types
 
-    for (const Json::Value &license_type_json : defs_json["license types"])
-        js_text += "licenseTypes.push(new LicenseType(\"" +
+    string types_list_str = "const licenseTypes = [";
+    for (const Json::Value &license_type_json : defs_json["license types"]) {
+        const string js_name = license_type_json["js name"].asString();
+        js_text += "const " + js_name + " = new LicenseType(\"" +
             license_type_json["name"].asString() + "\", \"" +
             license_type_json["color"].asString() + "\"));\n";
+        types_list_str += js_name + ",";
+    }
+    types_list_str.erase(types_list_str.size() - 2);
+    js_text += types_list_str + "];\n";
 
     // Licenses
 
