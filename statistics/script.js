@@ -5,7 +5,7 @@ const startTime = new Date();
 // Import
 
 import { formatTime } from "/format-time.js";
-import { languages, projects, licenses } from "/data-loader.js";
+import { languages, projects, licenses } from "/data/data.js";
 
 // Summary Counters
 
@@ -109,7 +109,7 @@ for (const license of licenses) {
         let typeLegend = document.createElement("p");
         typeLegend.className = "legend-category";
         typeLegend.style.color = license.color;
-        typeLegend.textContent = license.type;
+        typeLegend.textContent = license.type.name;
         legendElements.push(typeLegend);
     }
 

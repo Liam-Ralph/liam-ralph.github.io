@@ -2,93 +2,107 @@
     "license types": [
         {
             "name": "Free and Open Source Software",
-            "color": "#00ff00"
+            "color": "#00ff00",
+            "js name": "foss"
         },
         {
             "name": "Public, Rights Reserved",
-            "color": "#ff8000"
+            "color": "#ff8000",
+            "js name": "rightsReservedType"
         },
         {
             "name": "Proprietary",
-            "color": "#ff0000"
+            "color": "#ff0000",
+            "js name": "proprietaryType"
         }
     ],
     "licenses": [
         {
             "name": "MIT License",
             "short name": "MIT",
-            "type": "Free and Open Source Software",
-            "color": "#00aa00"
+            "type": "foss",
+            "color": "#00aa00",
+            "js name": "mit"
         },
         {
             "name": "GNU General Public License v3.0",
             "short name": "GPLv3",
-            "type": "Free and Open Source Software",
-            "color": "#008000"
+            "type": "foss",
+            "color": "#008000",
+            "js name": "gplv3"
         },
         {
             "name": "All Rights Reserved",
             "short name": "Rights Reserved",
-            "type": "Public, Rights Reserved",
-            "color": "#dd8000"
+            "type": "rightsReservedType",
+            "color": "#dd8000",
+            "js name": "rightsReserved"
         },
         {
             "name": "Proprietary",
             "short name": "Proprietary",
-            "type": "Proprietary",
-            "color": "#800000"
+            "type": "proprietaryType",
+            "color": "#800000",
+            "js name": "proprietary"
         }
     ],
     "projects": [
         {
             "name": "BiomeGen",
             "tagline": "A map generation and visualization tool.",
-            "license": "GNU General Public License v3.0",
+            "license": "gplv3",
             "tags": ["UNIX", "libpng"],
-            "logo extension": ".png"
+            "logo extension": ".png",
+            "js name": "biomegen"
         },
         {
             "name": "PwrStat GUI",
             "tagline": "An app for viewing CyberPower UPS info.",
-            "license": "GNU General Public License v3.0",
+            "license": "gplv3",
             "tags": ["Tkinter"],
-            "logo extension": ".svg"
+            "logo extension": ".svg",
+            "js name": "pwrStatGui"
         },
         {
             "name": "Website",
             "url name": "liam-ralph.github.io",
             "tagline": "My personal website and project showcase.",
-            "license": "All Rights Reserved",
+            "license": "rightsReserved",
             "tags": ["GitHub Pages"],
             "logo extension": ".svg",
-            "excluded_paths": [
+            "js name": "website",
+            "excluded paths": [
                 "/projects/archived/30-second-racing-game",
                 "/projects/archived/battlefield-simulator",
                 "/projects/archived/pong",
                 "/projects/archived/racing-game-2",
-                "/projects/archived/the-devil-in-me"
+                "/projects/archived/the-devil-in-me",
+                "/data/data.js"
             ]
         },
         {
             "name": "BlackLite",
             "tagline": "A simple, dark theme for Visual Studio Code.",
-            "license": "MIT License",
+            "license": "mit",
             "tags": ["Visual Studio Code"],
-            "logo extension": ".svg"
+            "logo extension": ".svg",
+            "js name": "blackLite"
         },
         {
             "name": "Git LoC History",
             "tagline": "An application to view a repo's lines of code per commit.",
-            "license": "MIT License",
+            "license": "mit",
             "tags": ["CMake", "Qt", "Linux", "libgit2"],
-            "logo extension": ".svg"
+            "logo extension": ".svg",
+            "js name": "gitLoCHistory"
         },
         {
             "name": "liblochistory",
             "tagline": "A library for calculating a repository's lines of code using libgit2.",
-            "license": "MIT License",
+            "license": "mit",
             "tags": ["CMake", "Qt", "Linux", "libgit2"],
-            "logo extension": ".svg"
+            "logo extension": ".svg",
+            "js name": "liblochistory"
         }
     ]
 }

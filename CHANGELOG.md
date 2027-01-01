@@ -1,3 +1,7 @@
+## Version 2.1.0 (January 2027)
+
+ - Updated to store data as a JavaScript file instead of JSON.
+
 ## Version 2.0.0 (December 2026)
 
  - Updated method for project info updates.

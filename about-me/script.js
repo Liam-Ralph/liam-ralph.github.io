@@ -5,7 +5,7 @@ const startTime = new Date();
 // Imports
 
 import { formatTime } from "../format-time.js";
-import { projects } from "/data-loader.js";
+import { projects } from "/data/data.js";
 
 // Update Counters
 
