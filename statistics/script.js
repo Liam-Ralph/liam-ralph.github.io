@@ -64,8 +64,6 @@ for (const project of projectsByLines) {
                     `(${Math.round(project.lines / totLines * 100)}%)` + // First line
                     textContent
             bar.textContent = textContent;
-            if (project === projectsByLines[0])
-                bar.style.direction = "rtl";
         } else {
             if (firstBar)
                 bar.textContent = "\n  " + project.name + ": " + project.lines + " LoC";
@@ -111,7 +109,7 @@ for (const license of licenses) {
         let typeLegend = document.createElement("p");
         typeLegend.className = "legend-category";
         typeLegend.style.color = license.color;
-        typeLegend.textContent = license.type;
+        typeLegend.textContent = license.type.name;
         legendElements.push(typeLegend);
     }
 
