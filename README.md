@@ -1,7 +1,7 @@
 # My Website
 ### Released August 2025
-### Version 2.0.0
-### Updated December 2026
+### Version 2.1.0
+### Updated January 2027
 
 <br>
 
