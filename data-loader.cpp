@@ -32,8 +32,8 @@ class License {
         // Variables
 
         string name;
-        string short_name; // LicenseType class isn't needed
-        string type;
+        string short_name;
+        string type; // LicenseType class isn't needed
         string color;
         size_t projects;
 
@@ -45,11 +45,13 @@ class LanguageData {
 
         // Constructor
 
-        LanguageData(const Language &language) : language(language), projects(0), lines(0) {}
+        LanguageData(const Language &language, const string &js_name) :
+            language(language), js_name(js_name), projects(0), lines(0) {}
 
         // Variables
 
         const Language &language;
+        const string js_name;
         size_t projects;
         size_t lines;
 
@@ -66,13 +68,13 @@ class Project {
             string logo_ext, vector<filesystem::path> excluded_paths,
             string release_date, string version, string updated_date,
             size_t lines, vector<reference_wrapper<LanguageData>> languages,
-            unordered_map<reference_wrapper<LanguageData>, size_t> language_lines_map,
+            vector<pair<reference_wrapper<LanguageData>, size_t>> lines_list,
             vector<reference_wrapper<LanguageData>> all_languages,
             vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history
         ) : name(name), url_name(url_name), tagline(tagline), license(license), tags(tags),
             logo_ext(logo_ext), excluded_paths(excluded_paths),
             release_date(release_date), version(version), updated_date(updated_date), 
-            lines(lines), languages(languages), language_lines_map(language_lines_map),
+            lines(lines), languages(languages), lines_list(lines_list),
             all_languages(all_languages), history(history) {}
 
         // Variables
@@ -91,7 +93,7 @@ class Project {
 
         size_t lines;
         vector<reference_wrapper<LanguageData>> languages;
-        unordered_map<reference_wrapper<LanguageData>, size_t> language_lines_map;
+        vector<pair<reference_wrapper<LanguageData>, size_t>> lines_list;
 
         vector<reference_wrapper<LanguageData>> all_languages;
         vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history;
@@ -142,14 +144,11 @@ int main() {
 
     vector<LanguageData> language_datas;
     language_datas.reserve(languages.size());
-    unordered_map<string, reference_wrapper<LanguageData>> language_name_map;
-    language_name_map.reserve(languages.size());
     unordered_map<reference_wrapper<const Language>, reference_wrapper<LanguageData>> language_map;
     language_map.reserve(languages.size());
 
     for (const Language &language : languages) {
         language_datas.push_back(LanguageData(language));
-        language_name_map.emplace(language.name, language_datas.back());
         language_map.emplace(language, language_datas.back());
     }
 
@@ -237,16 +236,23 @@ int main() {
             updated_date.erase(pos, 1);
         readme_file.close();
 
-        // Languages
+        // Languages and Lines List
 
-        const Commit &last_commit = loc_history.commits.front();
+        const Commit &last_commit = loc_history.commits.back();
         vector<reference_wrapper<LanguageData>> current_languages;
-        for (const pair<Language, size_t> &entry : last_commit.language_map) {
-            LanguageData &language_data = language_map.at(entry.first);
+
+        vector<pair<reference_wrapper<LanguageData>, size_t>> lines_list;
+        lines_list.reserve(last_commit.lines_list.size());
+
+        current_languages.reserve(last_commit.lines_list.size());
+        for (const auto &[language, lines] : last_commit.lines_list) {
+            LanguageData &language_data = language_map.at(language);
             language_data.projects++;
-            language_data.lines += entry.second;
+            language_data.lines += lines;
             current_languages.push_back(language_data);
+            lines_list.push_back({language_data, lines});
         }
+
         sort(current_languages.begin(), current_languages.end(),
             [](
                 const reference_wrapper<LanguageData> &lhs,
@@ -259,11 +265,10 @@ int main() {
             }
         );
 
-        // Language Lines Map
-
         // All Languages
 
         vector<reference_wrapper<LanguageData>> all_languages;
+        all_languages.reserve(loc_history.project_languages.size());
         for (const Language &language : loc_history.project_languages)
             all_languages.push_back(language_map.at(language));
 
@@ -272,10 +277,9 @@ int main() {
         vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history;
         for (const Commit &commit : loc_history.commits) {
             vector<pair<LanguageData &, size_t>> language_pairs;
-            for (const auto &[language, lines] : commit.language_map) {
-                LanguageData &language_data = language_map.at(language);
-                language_pairs.push_back(make_pair(ref(language_data), lines));
-            }
+            for (const auto &[language, lines] : commit.lines_list)
+                language_pairs.push_back({language_map.at(language), lines});
+            history.push_back({commit.date, language_pairs});
         }
 
         // Create Project
@@ -284,10 +288,16 @@ int main() {
             name, url_name, project_json["tagline"].asString(), license, tags,
             project_json["logo ext"].asString(), excluded_paths,
             release_date, version, updated_date,
-            last_commit.lines, current_languages, all_languages,
+            last_commit.lines, current_languages, lines_list, all_languages, history
         ));
 
     }
+
+    // Write Licenses
+
+    // Write Languages
+
+    // Write Projects
 
     // Write JavaScript File
 
