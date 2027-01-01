@@ -62,12 +62,17 @@ a {
 }
 #first-header-released {
     /* Position */
-    top: 10px;
+    top: 4px;
     right: 10px;
 }
 #first-header-version {
     /* Position */
-    top: 28px;
+    top: 19px;
+    right: 10px;
+}
+#first-header-updated {
+    /* Position */
+    top: 34px;
     right: 10px;
 }
 #first-header-github-logo {

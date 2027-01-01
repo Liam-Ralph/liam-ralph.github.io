@@ -63,8 +63,8 @@ for (const elementId of elements)
     document.getElementById(elementId + '-loader').innerHTML =
         documentElements.getElementById(elementId).outerHTML;
 
-document.getElementById("first-header-version").textContent =
-    "Version " + website.version;
+document.getElementById("first-header-version").textContent = "Version " + website.version;
+document.getElementById("first-header-updated").textContent = website.updatedDate;
 
 // Log Script Time
 
