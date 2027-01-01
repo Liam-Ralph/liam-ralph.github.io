@@ -123,6 +123,35 @@ class Project {
 };
 
 
+// JavaScript String Escaping
+
+string js_string(const string &value) {
+    string escaped;
+    escaped.reserve(value.size());
+    escaped.push_back('"');
+    const char hex[] = "0123456789abcdef";
+    for (const unsigned char character : value) {
+        switch (character) {
+            case '"': escaped += "\\\""; break;
+            case '\\': escaped += "\\\\"; break;
+            case '\n': escaped += "\\n"; break;
+            case '\r': escaped += "\\r"; break;
+            case '\t': escaped += "\\t"; break;
+            default:
+                if (character < 0x20) {
+                    escaped += "\\u00";
+                    escaped.push_back(hex[character >> 4]);
+                    escaped.push_back(hex[character & 0xf]);
+                } else {
+                    escaped.push_back(static_cast<char>(character));
+                }
+        }
+    }
+    escaped.push_back('"');
+    return escaped;
+}
+
+
 // Main Function
 
 int main() {
@@ -140,6 +169,7 @@ int main() {
 
     vector<LicenseType> license_types;
     unordered_map<string, reference_wrapper<LicenseType>> license_type_map;
+    license_types.reserve(defs_json["license types"].size());
 
     for (const Json::Value &license_type_json : defs_json["license types"]) {
         const string js_name = license_type_json["js name"].asString();
@@ -153,6 +183,7 @@ int main() {
 
     vector<License> licenses;
     unordered_map<string, reference_wrapper<License>> license_map;
+    licenses.reserve(defs_json["licenses"].size());
 
     for (const Json::Value &license_json : defs_json["licenses"]) {
         const string js_name = license_json["js name"].asString();
@@ -179,7 +210,7 @@ int main() {
     for (const Language &language : languages) {
         const string &js_name = js_names_map.at(language);
         language_datas.push_back(LanguageData(language, js_name));
-        language_map.emplace(js_name, language_datas.back());
+        language_map.emplace(language, language_datas.back());
     }
 
     // Projects
@@ -202,6 +233,12 @@ int main() {
             while ((pos = url_name.find("--", pos)) != string::npos)
                 url_name.erase(pos, 1);
         }
+
+        // Branch
+
+        string branch = "main";
+        if (project_json.isMember("branch"))
+            branch = project_json["branch"].asString();
 
         // License
         
@@ -240,10 +277,10 @@ int main() {
         // Pull and Create History
 
         system((
-            "cd " + repo_path.string() + " && git fetch origin && git reset --hard origin/main"
+            "cd " + repo_path.string() + " && git fetch origin && git reset --hard origin/" + branch
         ).c_str());
         LoCHistory loc_history = create_loc_history(
-            repo_path, excluded_paths, false, "main", "cache",
+            repo_path, excluded_paths, false, branch, "cache",
             true, false, nullptr, nullptr
         );
 
@@ -328,13 +365,125 @@ int main() {
     // Create JavaScript Text
 
     string js_text =
-        "import { LicenseType, License, Language, Project } from \"/data/classes.js\"\n";
+        "import { LicenseType, License, Language, Project } from \"/data/classes.js\"\n\n";
 
     // Write Licenses
 
+    for (const LicenseType &license_type : license_types) {
+        js_text += "const " + license_type.js_name + " = new LicenseType(" +
+            js_string(license_type.name) + ", " +
+            js_string(license_type.color) + ");\n";
+    }
+    js_text += "\n";
+
+    for (const License &license : licenses) {
+        js_text += "const " + license.js_name + " = new License(" +
+            js_string(license.name) + ", " +
+            js_string(license.short_name) + ", " +
+            license.type.js_name + ", " +
+            js_string(license.color) + ", " +
+            to_string(license.projects) + ");\n";
+    }
+
     // Write Languages
 
+    js_text += "\n";
+    for (const LanguageData &language_data : language_datas) {
+        js_text += "const " + language_data.js_name + " = new Language(" +
+            js_string(language_data.language.name) + ", " +
+            js_string(language_data.language.color) + ", " +
+            to_string(language_data.projects) + ", " +
+            to_string(language_data.lines) + ");\n";
+    }
+
     // Write Projects
+
+    for (const Project &project : projects) {
+        js_text += "const " + project.js_name + " = new Project(" +
+            js_string(project.name) + ", " +
+            js_string(project.tagline) + ", " +
+            project.license.js_name + ", ";
+
+        js_text += "[";
+        for (size_t i = 0; i < project.tags.size(); i++) {
+            if (i != 0) js_text += ", ";
+            js_text += js_string(project.tags[i]);
+        }
+        js_text += "], " + js_string(project.logo_ext) + ", " +
+            js_string(project.release_date) + ", " +
+            js_string(project.version) + ", " +
+            js_string(project.updated_date) + ", " +
+            to_string(project.lines) + ", ";
+
+        js_text += "[";
+        for (size_t i = 0; i < project.languages.size(); i++) {
+            if (i != 0) js_text += ", ";
+            js_text += project.languages[i].get().js_name;
+        }
+        js_text += "], ";
+
+        js_text += "{";
+        for (size_t i = 0; i < project.lines_list.size(); i++) {
+            if (i != 0) js_text += ", ";
+            js_text += js_string(project.lines_list[i].first.get().language.name) +
+                ": " + to_string(project.lines_list[i].second);
+        }
+        js_text += "}, ";
+
+        js_text += "[";
+        for (size_t i = 0; i < project.all_languages.size(); i++) {
+            if (i != 0) js_text += ", ";
+            js_text += project.all_languages[i].get().js_name;
+        }
+        js_text += "], ";
+
+        js_text += "[";
+        for (size_t i = 0; i < project.history.size(); i++) {
+            if (i != 0) js_text += ", ";
+            js_text += "{ date: new Date(" +
+                to_string(project.history[i].first) + " * 1000), data: [";
+            const auto &language_pairs = project.history[i].second;
+            for (size_t ii = 0; ii < language_pairs.size(); ii++) {
+                if (ii != 0) js_text += ", ";
+                js_text += "[" + language_pairs[ii].first.js_name + ", " +
+                    to_string(language_pairs[ii].second) + "]";
+            }
+            js_text += "] }";
+        }
+        js_text += "]);\n";
+    }
+
+    js_text += "\nconst licenseTypes = [";
+    for (size_t i = 0; i < license_types.size(); i++) {
+        if (i != 0) js_text += ", ";
+        js_text += license_types[i].js_name;
+    }
+    js_text += "];\n";
+
+    js_text += "const licenses = [";
+    for (size_t i = 0; i < licenses.size(); i++) {
+        if (i != 0) js_text += ", ";
+        js_text += licenses[i].js_name;
+    }
+    js_text += "];\n";
+
+    js_text += "const languages = [";
+    for (size_t i = 0; i < language_datas.size(); i++) {
+        if (i != 0) js_text += ", ";
+        js_text += language_datas[i].js_name;
+    }
+    js_text += "];\n";
+
+    js_text += "const projects = [";
+    for (size_t i = 0; i < projects.size(); i++) {
+        if (i != 0) js_text += ", ";
+        js_text += projects[i].js_name;
+    }
+    js_text += "];\n";
+
+    // Export Data
+
+    js_text += "\nexport { licenseTypes, licenses, languages, projects };\n";
 
     // Write JavaScript File
 

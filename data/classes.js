@@ -37,7 +37,7 @@ export class Language {
 export class Project {
     constructor(
         name, tagline, license, tags, logoExt,
-        releaseDate, version, updatedDate, lines, languages, allLanguages, history
+        releaseDate, version, updatedDate, lines, languages, linesDict, allLanguages, history
     ) {
 
         this.name = name;
@@ -52,6 +52,7 @@ export class Project {
 
         this.lines = lines;
         this.languages = languages;
+        this.linesDict = linesDict;
 
         this.allLanguages = allLanguages;
         this.history = history;
