@@ -71,7 +71,7 @@
             "tags": ["GitHub Pages"],
             "logo extension": ".svg",
             "js name": "website",
-            "excluded_paths": [
+            "excluded paths": [
                 "/projects/archived/30-second-racing-game",
                 "/projects/archived/battlefield-simulator",
                 "/projects/archived/pong",

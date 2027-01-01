@@ -20,13 +20,31 @@ using namespace std;
 
 // Classes
 
+class LicenseType {
+
+    public:
+
+        // Constructor
+
+        LicenseType(string name, string color, string js_name) :
+            name(name), color(color), projects(0), js_name(js_name) {}
+
+        // Variables
+
+        string name;
+        string color;
+        size_t projects;
+        string js_name;
+
+};
+
 class License {
 
     public:
 
         // Constructor
 
-        License(string name, string short_name, string type, string color, string js_name) :
+        License(string name, string short_name, LicenseType &type, string color, string js_name) :
             name(name), short_name(short_name), type(type),
             color(color), projects(0), js_name(js_name) {}
 
@@ -34,7 +52,7 @@ class License {
 
         string name;
         string short_name;
-        string type; // LicenseType class isn't needed
+        LicenseType &type;
         string color;
         size_t projects;
         string js_name;
@@ -55,7 +73,7 @@ class LanguageData {
         const Language &language;
         size_t projects;
         size_t lines;
-        const string js_name;
+        string js_name;
 
 };
 
@@ -66,7 +84,7 @@ class Project {
         // Constructor
 
         Project(
-            string name, string url_name, string tagline, License license, vector<string> tags,
+            string name, string url_name, string tagline, License &license, vector<string> tags,
             string logo_ext, vector<filesystem::path> excluded_paths,
             string release_date, string version, string updated_date,
             size_t lines, vector<reference_wrapper<LanguageData>> languages,
@@ -116,23 +134,20 @@ int main() {
     defs_file >> defs_json;
     defs_file.close();
 
-    // Create JavaScript Text
-
-    string js_text =
-        "import { LicenseType, License, Language, Project } from \"/data/classes.js\"\n";
+    // Create Objects
 
     // License Types
 
-    string types_list_str = "const licenseTypes = [";
+    vector<LicenseType> license_types;
+    unordered_map<string, reference_wrapper<LicenseType>> license_type_map;
+
     for (const Json::Value &license_type_json : defs_json["license types"]) {
         const string js_name = license_type_json["js name"].asString();
-        js_text += "const " + js_name + " = new LicenseType(\"" +
-            license_type_json["name"].asString() + "\", \"" +
-            license_type_json["color"].asString() + "\"));\n";
-        types_list_str += js_name + ",";
+        license_types.push_back(LicenseType(
+            license_type_json["name"].asString(), license_type_json["color"].asString(), js_name
+        ));
+        license_type_map.emplace(js_name, license_types.back());
     }
-    types_list_str.erase(types_list_str.size() - 2);
-    js_text += types_list_str + "];\n";
 
     // Licenses
 
@@ -140,12 +155,13 @@ int main() {
     unordered_map<string, reference_wrapper<License>> license_map;
 
     for (const Json::Value &license_json : defs_json["licenses"]) {
-        const string name = license_json["name"].asString();
+        const string js_name = license_json["js name"].asString();
         licenses.push_back(License(
-            name, license_json["short name"].asString(),
-            license_json["type"].asString(), license_json["color"].asString()
+            license_json["name"].asString(), license_json["short name"].asString(),
+            license_type_map.at(license_json["type"].asString()),
+            license_json["color"].asString(), js_name
         ));
-        license_map.emplace(name, licenses.back());
+        license_map.emplace(js_name, licenses.back());
     }
 
     // Languages
@@ -154,10 +170,16 @@ int main() {
     language_datas.reserve(languages.size());
     unordered_map<reference_wrapper<const Language>, reference_wrapper<LanguageData>> language_map;
     language_map.reserve(languages.size());
+    unordered_map<reference_wrapper<const Language>, string> js_names_map = {
+        {python, "python"}, {java, "java"}, {html, "html"}, {css, "css"},
+        {javascript, "javaScript"}, {typescript, "typeScript"}, {c, "c"},
+        {cpp, "cpp"}, {c_sharp, "cSharp"}, {go, "go"}, {rust, "rust"}, {shell, "shell"}
+    };
 
     for (const Language &language : languages) {
-        language_datas.push_back(LanguageData(language));
-        language_map.emplace(language, language_datas.back());
+        const string &js_name = js_names_map.at(language);
+        language_datas.push_back(LanguageData(language, js_name));
+        language_map.emplace(js_name, language_datas.back());
     }
 
     // Projects
@@ -185,6 +207,7 @@ int main() {
         
         License &license = license_map.at(project_json["license"].asString());
         license.projects++;
+        license.type.projects++;
 
         // Tags
 
@@ -220,7 +243,7 @@ int main() {
             "cd " + repo_path.string() + " && git fetch origin && git reset --hard origin/main"
         ).c_str());
         LoCHistory loc_history = create_loc_history(
-            repo_path, excluded_paths, false, "", "cache",
+            repo_path, excluded_paths, false, "main", "cache",
             true, false, nullptr, nullptr
         );
 
@@ -294,12 +317,18 @@ int main() {
 
         projects.push_back(Project(
             name, url_name, project_json["tagline"].asString(), license, tags,
-            project_json["logo ext"].asString(), excluded_paths,
+            project_json["logo extension"].asString(), excluded_paths,
             release_date, version, updated_date,
-            last_commit.lines, current_languages, lines_list, all_languages, history
+            last_commit.lines, current_languages, lines_list, all_languages, history,
+            project_json["js name"].asString()
         ));
 
     }
+
+    // Create JavaScript Text
+
+    string js_text =
+        "import { LicenseType, License, Language, Project } from \"/data/classes.js\"\n";
 
     // Write Licenses
 
