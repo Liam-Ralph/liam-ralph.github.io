@@ -26,7 +26,7 @@ class TestResult {
         this.pct50 = pct50;
         this.pct95 = pct95;
     }
-} 
+}
 
 
 // Functions
@@ -96,7 +96,7 @@ if (cookie.length != 0) {
 
     for (let i = 0; i < numResolutions; i++)
         yValues["Resolution vs Pix Per Sec"][i] = yValuesCookie[index++];
-    
+
     for (let i = 0; i < numResolutions; i++)
         yValues["Pixels vs Pix Per Sec"][i] = yValuesCookie[index++];
 

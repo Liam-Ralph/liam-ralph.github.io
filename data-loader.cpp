@@ -96,7 +96,7 @@ class Project {
             vector<pair<time_t, vector<pair<LanguageData &, size_t>>>> history, string js_name
         ) : name(name), url_name(url_name), tagline(tagline), license(license), tags(tags),
             logo_ext(logo_ext), excluded_paths(excluded_paths),
-            release_date(release_date), version(version), updated_date(updated_date), 
+            release_date(release_date), version(version), updated_date(updated_date),
             lines(lines), languages(languages), lines_list(lines_list),
             all_languages(all_languages), history(history), js_name(js_name) {}
 
@@ -244,7 +244,7 @@ int main() {
             branch = project_json["branch"].asString();
 
         // License
-        
+
         License &license = license_map.at(project_json["license"].asString());
         license.projects++;
         license.type.projects++;
