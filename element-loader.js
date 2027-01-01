@@ -6,7 +6,7 @@ const startTime = new Date();
 
 import { formatTime } from "/format-time.js";
 import { readCookie } from "/cookie-reader.js";
-import { projectVersions } from "/data-loader.js";
+import { website } from "/data/data.js";
 
 // Attempting to Read Cookie
 
@@ -64,7 +64,7 @@ for (const elementId of elements)
         documentElements.getElementById(elementId).outerHTML;
 
 document.getElementById("first-header-version").textContent =
-    "Version " + projectVersions["Website"];
+    "Version " + website.version;
 
 // Log Script Time
 

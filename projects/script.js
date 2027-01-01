@@ -5,7 +5,7 @@ const startTime = new Date();
 // Imports
 
 import { formatTime } from "/format-time.js"
-import { projects } from "/data-loader.js";
+import { projects } from "/data/data.js";
 
 const pinnedProjectNames = [];
 
@@ -100,19 +100,17 @@ for (let i = projects.length - 1; i >= 0; i--) {
     projectLoc.textContent = "Lines of Code: " + project.lines;
     projectBox.appendChild(projectLoc);
 
-    if (project.languages.length != 0) {
-        for (let ii = 0; ii < project.languages.length; ii++) {
-            const language = project.languages[ii];
-            const width = project.linesDict[language.name] / project.lines * 350;
-            let languageBar = document.createElement("div");
-            languageBar.className = "language-bar";
-            languageBar.textContent = language.name.replace("JavaScript", "Java\u00ADScript");
-            languageBar.style.width = width.toString() + "px";
-            languageBar.style.backgroundColor = language.color;
-            if (width < 75)
-                languageBar.style.direction = "rtl";
-            projectBox.appendChild(languageBar);
-        }
+    for (let ii = 0; ii < project.languages.length; ii++) {
+        const language = project.languages[ii];
+        const width = project.linesDict[language.name] / project.lines * 350;
+        let languageBar = document.createElement("div");
+        languageBar.className = "language-bar";
+        languageBar.textContent = language.name.replace("JavaScript", "Java\u00ADScript");
+        languageBar.style.width = width.toString() + "px";
+        languageBar.style.backgroundColor = language.color;
+        if (width < 75)
+            languageBar.style.direction = "rtl";
+        projectBox.appendChild(languageBar);
     }
 
     // Append Children
